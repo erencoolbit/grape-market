@@ -1,0 +1,15 @@
+# Ürün fotoğrafları (kontrol: 14.12.2026)
+
+Fotoğraflar sitede Unsplash'tan yükleniyor (Unsplash Lisansı: ücretsiz, kaynak göstermek zorunlu değil). İnternet yoksa ya da fotoğraf açılmazsa o grubun çizimi görünür.
+Her fotoğraf tek tek açılıp bakıldı: hiçbirinde marka, logo ya da okunur yazı yok.
+
+| Grup | Fotoğrafçı | Sayfa | Not |
+|---|---|---|---|
+| Makarna | Mehmet Keskin | https://unsplash.com/photos/0pVXXs0tEss | Cam kasede kuru fiyonk makarna (sayfa başlığı "mac and cheese" diyor ama fotoğraf kuru makarna) |
+| Süt | engin akyurt | https://unsplash.com/photos/2rlleYcpvtI | Bardakta süt (başlık "brown liquid" diyor, fotoğraf beyaz süt) |
+| Çay | Dilani Wickramanayake | https://unsplash.com/photos/n3z8h4Yp_L0 | Fincanda demli çay, yanında turuncu yapraklar |
+| Beyaz peynir | Lena Kudryavtseva | https://unsplash.com/photos/Zrc_NGb3eAA | Kalıp beyaz peynir, soldan kırpıldı. İlk aday (cheesecake) elendi |
+| Bulaşık deterjanı | Anastasiia Nelen | https://unsplash.com/photos/EAF5iyvJMLk | Etiketsiz pompalı şişede yeşil sıvı. Bulaşıktan çok el sabununa benziyor |
+| Maden suyu | Andrey Metelev | https://unsplash.com/photos/eDPN4i3pjMQ | Etiketsiz cam şişe ve bardak. Gazsız suya benziyor |
+
+Fotoğrafı değiştirmek için `index.html` içindeki `GRUP` satırına yeni Unsplash adresini yazın.

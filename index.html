@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GRAPE Market</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{--mor:#4a2690;--mor2:#6b3fc4;--lila:#ece5fb;--lila2:#f6f3fd;--yazi:#1e1538;--gri:#6d6688;--cizgi:#e4ddf5;--yesil:#1f8a4c;--kirmizi:#b3261e}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;font:16px/1.5 Outfit,system-ui,sans-serif;background:var(--lila2);color:var(--yazi)}
+h1,h2,h3{margin:0;line-height:1.15}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--mor2);outline-offset:2px}
+h1[tabindex]{outline:none}
+.btn{background:var(--mor);color:#fff;border-radius:14px;padding:13px 24px;font-weight:600}
+.btn:hover{background:#3b1d77}
+.btn.cizgili{background:#fff;color:var(--mor);box-shadow:inset 0 0 0 1.5px var(--mor)}
+.btn:disabled{background:#c9bfe2;cursor:not-allowed}
+.logo{display:flex;align-items:center;gap:10px;color:var(--mor);font-weight:800;font-size:26px;letter-spacing:-.5px;line-height:1}
+.logo small{display:block;font-size:15px;font-weight:600;color:var(--yazi);letter-spacing:0}
+/* ---- karşılama ---- */
+.giris{min-height:100vh;display:grid;place-items:center;padding:24px;background:radial-gradient(1200px 600px at 85% 0%,#e4d8fb 0,transparent 60%),var(--lila2)}
+.kart{background:#fff;border-radius:24px;padding:36px;width:min(640px,100%);box-shadow:0 20px 60px #4a269020}
+.kart .logo{margin-bottom:28px}
+.kart h1{font-size:clamp(28px,5vw,38px);font-weight:700;letter-spacing:-.8px;margin-bottom:14px}
+.kart p,.kart li{color:#3d3558}
+.kart ul,.kart ol{padding-left:20px}
+.kart li{margin:6px 0}
+.adimlar{display:flex;gap:6px;margin-bottom:22px}
+.adimlar i{height:5px;flex:1;border-radius:3px;background:var(--lila)}
+.adimlar i.on{background:var(--mor)}
+.alt{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:28px}
+.secim{display:flex;gap:12px;align-items:flex-start;padding:14px 16px;border:1.5px solid var(--cizgi);border-radius:14px;margin:10px 0;cursor:pointer}
+.secim:has(input:checked){border-color:var(--mor);background:var(--lila2)}
+.secim input{accent-color:var(--mor);width:20px;height:20px;margin:2px 0 0;flex:none}
+.not{background:var(--lila2);border-radius:14px;padding:14px 16px;margin-top:16px;font-size:15px}
+details{margin-top:14px;border:1.5px solid var(--cizgi);border-radius:14px;padding:12px 16px}
+summary{cursor:pointer;font-weight:600;color:var(--mor)}
+.uyari{color:var(--kirmizi)}
+.kvkk{max-height:52vh;overflow:auto;border:1.5px solid var(--cizgi);border-radius:14px;padding:4px 18px;font-size:15px}
+.kvkk ul{padding-left:18px}
+/* ---- market ---- */
+.ust{position:sticky;top:0;z-index:5;display:grid;grid-template-columns:auto 1fr auto;gap:24px;align-items:center;padding:14px 28px;background:#fff;border-bottom:1px solid var(--cizgi)}
+.ara{display:flex;align-items:center;gap:10px;border:1.5px solid var(--cizgi);border-radius:14px;padding:0 16px;max-width:620px;width:100%;justify-self:center}
+.ara input{border:0;outline:0;padding:12px 0;width:100%;background:none}
+.ara:focus-within{border-color:var(--mor2)}
+.oturum{display:flex;align-items:center;gap:12px;background:var(--lila2);border-radius:14px;padding:8px 16px;font-size:14px;line-height:1.35}
+.oturum b{color:var(--mor)}
+.sayfa{display:grid;grid-template-columns:220px 1fr 330px;gap:24px;padding:24px 28px;max-width:1480px;margin:auto;align-items:start}
+.menu{position:sticky;top:96px;background:#fff;border-radius:20px;padding:12px}
+.menu button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:11px 14px;border-radius:12px;font-weight:500}
+.menu button:hover{background:var(--lila2)}
+.menu button[aria-pressed=true]{background:var(--lila);color:var(--mor);font-weight:600}
+.menu svg{width:22px;height:22px;flex:none}
+.donem{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.donem h1{font-size:28px;letter-spacing:-.5px}
+.donem p{margin:4px 0 0;color:var(--gri)}
+.grup h2{font-size:21px;margin:22px 0 12px}
+.grup:first-child h2{margin-top:0}
+.izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
+.urun{background:#fff;border:1px solid var(--cizgi);border-radius:18px;padding:12px;display:flex;flex-direction:column}
+.urun.secili{border-color:var(--mor2);box-shadow:0 0 0 1.5px var(--mor2)}
+.foto{aspect-ratio:1;border-radius:12px;background:#faf9fd;display:grid;place-items:center;overflow:hidden;margin-bottom:10px}
+.foto img{width:100%;height:100%;object-fit:contain}
+.foto svg{width:100%;height:100%;object-fit:contain}
+.urun h3{font-size:16px;font-weight:600}
+.urun .mik{color:var(--gri);font-size:14px}
+.urun .fiyat{font-size:19px;font-weight:700;margin:6px 0 10px}
+.urun .btn{margin-top:auto;padding:9px;border-radius:10px;font-size:15px}
+.adet{margin-top:auto;display:flex;align-items:center;justify-content:space-between;background:var(--lila2);border-radius:10px;padding:3px}
+.adet button{width:38px;height:36px;border-radius:8px;font-size:20px;font-weight:600;color:var(--mor)}
+.adet button:hover:not(:disabled){background:#fff}
+.adet button:disabled{color:#c9bfe2;cursor:not-allowed}
+.adet span{font-weight:700;min-width:2ch;text-align:center}
+.bos{color:var(--gri);padding:40px 0;text-align:center}
+.sepet{position:sticky;top:96px;background:#fff;border-radius:20px;padding:22px;display:flex;flex-direction:column;max-height:calc(100vh - 120px)}
+.sepet-bas{display:flex;justify-content:space-between;align-items:center}
+.sepet-bas h2{font-size:24px}
+.sepet-bas button{color:var(--gri);padding:6px;border-radius:8px}
+.sepet-bas button:hover{color:var(--kirmizi);background:var(--lila2)}
+.liste{overflow:auto;margin:12px -6px 0;padding:0 6px;flex:1;min-height:60px}
+.satir{display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--cizgi)}
+.satir .foto{margin:0;width:52px;border-radius:10px}
+.satir b{font-weight:600;font-size:15px;display:block;line-height:1.25}
+.satir small{color:var(--gri)}
+.satir .adet{margin-top:6px;width:110px;padding:2px}
+.satir .adet button{width:30px;height:28px;font-size:17px}
+.satir .tutar{font-weight:700;align-self:start}
+.toplam{display:flex;justify-content:space-between;margin-top:14px;font-size:17px}
+.toplam.kalan{color:var(--yesil);font-weight:700;font-size:18px}
+.toplam.kalan.sifir{color:var(--kirmizi)}
+.eksik{font-size:14px;color:var(--gri);margin-top:10px}
+.sepet .btn{margin-top:14px;width:100%;font-size:17px}
+.sepet .not{display:flex;gap:10px;font-size:14px;color:#3d3558}
+.sepet-ac{display:none}
+.dipnot{font-size:13px;line-height:1.5;color:var(--gri);margin:28px 0 0;max-width:70ch}
+.dipnot+.dipnot{margin-top:8px}
+@media (max-width:1120px){.sayfa{grid-template-columns:200px 1fr}.sepet{display:none}.sepet.acik{display:flex}
+ .sepet{position:fixed;inset:auto 0 0 0;top:auto;max-height:80vh;border-radius:24px 24px 0 0;z-index:9;box-shadow:0 -20px 60px #1e153840}
+ .sepet-ac{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:8;background:#fff;border-top:1px solid var(--cizgi);padding:12px 20px;justify-content:space-between;align-items:center;gap:12px}
+ .sepet-ac .btn{padding:11px 18px}.sayfa{padding-bottom:100px}
+ .perde{position:fixed;inset:0;background:#1e153866;z-index:8}}
+@media (max-width:760px){.ust{grid-template-columns:1fr auto;padding:12px 16px;gap:12px}.ara{grid-column:1/-1;grid-row:2}
+ .logo{font-size:22px}.oturum{padding:6px 12px;font-size:13px}
+ .sayfa{grid-template-columns:1fr;padding:16px;gap:14px}
+ .menu{position:static;display:flex;overflow-x:auto;gap:6px;padding:8px;border-radius:16px}
+ .menu button{width:auto;white-space:nowrap;padding:9px 14px}
+ .izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.urun{padding:10px}
+ .kart{padding:26px 20px}}
+@media (prefers-reduced-motion:no-preference){.sepet.acik{animation:yukari .2s ease-out}@keyframes yukari{from{transform:translateY(30px);opacity:0}}}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+// ===== AYARLAR (yalnızca burayı değiştir) =====
+const SHEET_URL = "";              // Apps Script web app adresi. Boşsa test modu: veri indirilir.
+// Her katılımcıya her dönem için bu aralıklardan rastgele bütçe atanır (analiz/tasarim4.py)
+const BUTCE_ARALIK = [[687.35, 1061.02], [898.42, 1347.62], [763.66, 1145.48], [853.5, 1280.24]];
+const BUTCE = BUTCE_ARALIK.map(([a,b]) => Math.round((a + Math.random()*(b-a))*100)/100);
+// Ürün grupları: çizim/ikon adı. Ürün görselleri img/urun/KOD.jpg (Unsplash fotoğrafı + kurgusal marka yazısı). Yüklenmezse çizim görünür.
+const GRUP = {"Makarna":"makarna","Süt":"sut","Çay":"cay","Beyaz peynir":"peynir","Bulaşık deterjanı":"deterjan","Maden suyu":"madensuyu"};
+// [kod, grup, marka, miktar, 1.-4. dönem fiyatı]  -- KURGUSAL MARKALAR, SİMÜLASYON FİYATLARI (analiz/tasarim4.py)
+const URUNLER = [
+ ["MAK1","Makarna","Arvena","500 g",39.95,57.45,44.45,65.45],
+ ["MAK2","Makarna","Tolmi","500 g",27.45,42.45,35.95,40.45],
+ ["MAK3","Makarna","Selvo","500 g",26.45,38.45,34.45,42.45],
+ ["MAK4","Makarna","Durna","500 g",18.45,18.95,14.95,14.95],
+ ["SUT1","Süt","Lavi","1 L",67.95,67.95,63.45,98.45],
+ ["SUT2","Süt","Mirsa","1 L",57.45,88.95,53.95,71.45],
+ ["SUT3","Süt","Pelva","1 L",65.45,56.45,66.95,58.95],
+ ["SUT4","Süt","Neva","1 L",31.95,54.95,54.45,47.45],
+ ["CAY1","Çay","Demira","500 g",214.95,303.95,217.45,340.45],
+ ["CAY2","Çay","Kardem","500 g",170.45,187.95,223.45,178.45],
+ ["CAY3","Çay","Yelden","500 g",159.45,193.45,149.45,183.95],
+ ["CAY4","Çay","Ezgin","500 g",99.95,141.45,141.95,134.45],
+ ["PEY1","Beyaz peynir","Beyzar","500 g",427.45,435.95,436.95,348.95],
+ ["PEY2","Beyaz peynir","Kalmo","500 g",128.95,221.45,218.45,160.45],
+ ["PEY3","Beyaz peynir","Sarnı","500 g",120.95,207.95,134.45,197.45],
+ ["PEY4","Beyaz peynir","Ovalı","500 g",127.45,118.95,154.45,124.45],
+ ["DET1","Bulaşık deterjanı","Parlo","750 ml",153.95,158.45,134.45,162.45],
+ ["DET2","Bulaşık deterjanı","Klina","750 ml",123.95,208.45,127.95,197.95],
+ ["DET3","Bulaşık deterjanı","Sudem","750 ml",123.95,106.45,137.95,119.95],
+ ["DET4","Bulaşık deterjanı","Ferli","750 ml",56.95,81.45,53.95,66.95],
+ ["SU1","Maden suyu","Kayra","6x200 ml",53.45,89.45,82.95,84.95],
+ ["SU2","Maden suyu","Mineva","6x200 ml",56.45,52.95,58.95,49.95],
+ ["SU3","Maden suyu","Soyka","6x200 ml",61.45,69.45,49.45,65.95],
+ ["SU4","Maden suyu","Sudora","6x200 ml",43.95,51.95,48.95,41.45]
+];
+const SURUM = "site-0.9-ogrenci-4donem";  // aydınlatma metni sürümü: 2026-12-v2.1-ogrenci
+const FIYAT_NOTU = "GRAPE sanal marketinde gösterilen tüm ürün fiyatları araştırma kapsamında oluşturulmuş simülasyon değerleridir. Gerçek piyasa fiyatlarını temsil etmez.";
+const BAGIMSIZLIK = "GRAPE, bağımsız bir öğrenci araştırması kapsamında geliştirilmiş sanal market simülasyonudur. Platformdaki marka adları kurgusaldır; gerçek bir marka veya şirketle bağlantısı yoktur.";
+// ===============================================
+
+// Fotoğraf yoksa gösterilen markasız çizimler
+const CIZIM = {
+makarna:`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="100" rx="58" ry="9" fill="#ece5d8"/><g fill="#f2c46b" stroke="#d49a35" stroke-width="2"><path d="M40 82l26-30 10 9-26 30z"/><path d="M62 88l30-26 8 11-30 26z"/><path d="M84 84l22-34 11 7-22 34z"/><path d="M52 64l28-22 8 10-28 22z"/><path d="M90 58l30-18 6 12-30 18z"/></g><g stroke="#d49a35" stroke-width="1.2" opacity=".6"><path d="M48 80l20-22M71 85l22-19M92 80l16-26M60 63l20-15M96 61l22-13"/></g></svg>`,
+sut:`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="108" rx="34" ry="6" fill="#e9e6f0"/><path d="M58 30h44l6 14v62H52V44z" fill="#fff" stroke="#c9c3d8" stroke-width="2"/><path d="M58 30l10-14h24l10 14z" fill="#f3f1f7" stroke="#c9c3d8" stroke-width="2"/><rect x="72" y="8" width="16" height="9" rx="2" fill="#7aa7e0"/><path d="M52 62c14 8 42 8 56 0v44H52z" fill="#dce9f8"/></svg>`,
+cay:`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="106" rx="38" ry="7" fill="#e9e1d8"/><ellipse cx="80" cy="101" rx="30" ry="6" fill="#d8cfc4"/><path d="M64 28h32c-4 12-8 22-6 34 2 12 8 22 6 38H64c-2-16 4-26 6-38 2-12-2-22-6-34z" fill="#f6efe8" stroke="#cdbfb0" stroke-width="2"/><path d="M67 48h26c-2 6-3 10-3 14 2 12 7 21 5 36H65c-2-15 3-24 5-36 0-4-1-8-3-14z" fill="#b5401f"/><path d="M70 50h6c-1 18-1 30-2 46h-5c0-16 2-28 1-46z" fill="#fff" opacity=".25"/></svg>`,
+peynir:`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="102" rx="60" ry="9" fill="#ebe7df"/><path d="M30 60l56-20 46 16v32l-56 16-46-14z" fill="#fbf8f0" stroke="#ddd3bf" stroke-width="2"/><path d="M30 60l46 16 56-20M76 76v28" stroke="#ddd3bf" stroke-width="2" fill="none"/><path d="M76 76l56-20v32l-56 16z" fill="#f3ede0"/><g fill="#e6dcc7"><circle cx="50" cy="80" r="2.5"/><circle cx="62" cy="88" r="2"/><circle cx="96" cy="82" r="2.5"/><circle cx="112" cy="76" r="2"/></g></svg>`,
+deterjan:`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="110" rx="28" ry="5" fill="#e6e3ee"/><rect x="72" y="6" width="16" height="10" rx="2" fill="#2f7f6f"/><path d="M70 16h20v10c12 4 16 12 16 22v54c0 4-3 6-6 6H60c-3 0-6-2-6-6V48c0-10 4-18 16-22z" fill="#7ad0b4" stroke="#4fae92" stroke-width="2"/><path d="M60 56h40v34H60z" fill="#fff" opacity=".85" rx="4"/><path d="M62 30c-3 6-4 14-4 22" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".5"/></svg>`,
+madensuyu:`<svg viewBox="0 0 160 120"><ellipse cx="80" cy="110" rx="26" ry="5" fill="#e3e9ec"/><rect x="73" y="4" width="14" height="8" rx="2" fill="#9aa6ad"/><path d="M73 12h14v18c10 8 14 16 14 26v48c0 3-2 5-5 5H64c-3 0-5-2-5-5V56c0-10 4-18 14-26z" fill="#cfeee6" stroke="#8fc6b8" stroke-width="2" opacity=".95"/><g fill="#fff" opacity=".8"><circle cx="72" cy="70" r="2.5"/><circle cx="84" cy="62" r="2"/><circle cx="90" cy="80" r="3"/><circle cx="76" cy="90" r="2"/><circle cx="86" cy="96" r="2.5"/></g><path d="M66 50c-2 10-2 30-1 50" stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".6"/></svg>`
+};
+const IKON = {
+tum:`<path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z" rx="2"/>`,
+makarna:`<path d="M5 19L15 7M8 20L18 9M4 15L13 5"/>`,
+sut:`<path d="M8 7h8l2 3v10H6V10zM9 3h6v4H9z"/>`,
+cay:`<path d="M7 5h10l-2 7 2 7H7l2-7zM5 21h14"/>`,
+peynir:`<path d="M3 12l10-6 8 4v7l-10 4-8-3zM3 12l8 3 10-5M11 15v6"/>`,
+deterjan:`<path d="M10 3h4v3c3 1 4 3 4 6v8H6v-8c0-3 1-5 4-6z"/>`,
+madensuyu:`<path d="M10 2h4v4c2 2 3 4 3 6v9H7v-9c0-2 1-4 3-6z"/>`
+};
+const ikon = k => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${IKON[k]}</svg>`;
+const LOGO = `<svg width="44" height="44" viewBox="0 0 44 44" aria-hidden="true"><path d="M22 9c0-4 3-6 7-6-1 4-3 6-7 6z" fill="#6b3fc4"/><g fill="#4a2690"><circle cx="13" cy="16" r="5.5"/><circle cx="25" cy="15" r="5.5"/><circle cx="35" cy="17" r="5"/><circle cx="19" cy="26" r="5.5"/><circle cx="30" cy="27" r="5.5"/><circle cx="24" cy="37" r="5"/></g><g fill="#fff" opacity=".35"><circle cx="11.5" cy="14.5" r="1.6"/><circle cx="23.5" cy="13.5" r="1.6"/><circle cx="17.5" cy="24.5" r="1.6"/></g></svg>`;
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
+const TL = n => n.toLocaleString("tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2}) + " TL";
+const N = BUTCE.length;
+const GRUPLAR = Object.keys(GRUP);
+const urun = k => URUNLER.find(u => u[0]===k);
+const ad = u => `${u[2]} ${u[1]}`;
+const foto = u => `<div class="foto"><img src="img/urun/${u[0]}.jpg" alt="" onerror="this.replaceWith(Object.assign(document.createElement('div'),{innerHTML:CIZIM['${GRUP[u[1]]}']}).firstChild)"></div>`;
+const karistir = a => { a = [...a]; for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
+// sıra katılımcıya göre rastgele, dönemler arasında aynı
+const SIRA = karistir(GRUPLAR).map(g => [g, karistir(URUNLER.filter(u => u[1]===g))]);
+let bitti = false;
+const veri = { oturum: crypto.randomUUID?.() ?? Date.now().toString(36)+Math.random().toString(36).slice(2),
+  surum: SURUM, onay: false,
+  sira: SIRA.flatMap(([,l]) => l.map(u => u[0])), donemler: [] };
+const KISA = veri.oturum.replace(/-/g,"").slice(0,6).toUpperCase();
+let donem = 0, sepet = {}, filtre = "tum", arama = "", t0 = 0;
+
+// ---------- karşılama ve onay ----------
+const ADIMLAR = [
+`<h1>GRAPE Market'e hoş geldin</h1>
+<p>Bu bir araştırma çalışması. ${N} dönem boyunca sanal bir markette alışveriş yapacaksın.</p>
+<p>Her dönemde sana bir bütçe verilecek. Raflarda altı ürün grubu ve her grupta dört marka var. Fiyatlar ve bütçen dönemden döneme değişecek. İstediğin ürünleri istediğin kadar seçerek kendi sepetini oluştur.</p>
+<div class="not">Yaklaşık 20 dakika sürer. Gerçek para ve ödeme yoktur; markalar kurgusaldır.</div>
+<p class="dipnot">${BAGIMSIZLIK}</p>`,
+`<h1>Nasıl işleyecek?</h1>
+<ol><li>Sana verilen sanal bütçeyle ürünleri inceleyip sepetini oluşturursun. Bütçenin tamamını harcamak zorunda değilsin.</li>
+<li>Hangi üründen ne kadar alacağına sen karar verirsin; her gruptan almak zorunda değilsin.</li>
+<li>Sepetini onayladığında bir sonraki döneme geçersin. Ürünler aynı kalır, fiyatlar değişir.</li>
+<li>${N}. dönemden sonra tercihlerin kaydedilir.</li></ol>
+<ul><li>Doğru ya da yanlış seçim yoktur. Gerçek hayatta nasıl alışveriş yapıyorsan öyle seç.</li>
+<li>Arkadaşlarınla konuşmadan, kendi kararınla seç.</li>
+<li>Bu bir sınav değildir; katılmak ya da katılmamak notunu etkilemez.</li></ul>`,
+`<h1>Katılım</h1>
+<p>Katılım gönüllüdür. Göndermeden önce istediğin an bırakabilirsin; o zaman hiçbir veri kaydedilmez.</p>
+<p><b>Gönüllü katılım formunu imzaladın mı? 18 yaşından küçüksen velinin onam formu da imzalandı mı?</b></p>
+<label class="secim"><input type="radio" name="yas" value="1"> Evet, formlar imzalandı</label>
+<label class="secim"><input type="radio" name="yas" value="0"> Hayır ya da emin değilim</label>`,
+`<h1>Aydınlatma metni</h1>
+<p class="dipnot" style="margin:0 0 12px">GRAPE Market Aydınlatma Metni (sürüm: 2026-12-v2.1-ogrenci)</p>
+<div class="kvkk">
+<p><b>1. Veri sorumlusu.</b> GRAPE Market araştırma ekibi: Esma Karagül ve Eren Kemiksizoğlu. Proje danışmanı: <span class="uyari">[ad soyad]</span>. İletişim: <span class="uyari">[ekip e-posta adresi]</span>, <span class="uyari">[yazışma adresi]</span>.</p>
+<p><b>2. Amaç.</b> TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması kapsamında, farklı fiyatlarda yapılan sanal alışveriş tercihlerini bilimsel amaçla incelemek. Çalışma Millî Eğitim Bakanlığı araştırma uygulama izniyle yapılır. Gerçek satış ve ödeme yoktur.</p>
+<p><b>3. Hangi veriler, nasıl?</b></p>
+<ul><li><b>Sitede:</b> rastgele bir oturum kodu, seçtiğin ürünler ve adetleri, gördüğün fiyatlar, bütçe, her dönemde geçen süre. Adın, okul numaran, sınıfın, telefonun, e-postan, yaşın veya cinsiyetin sorulmaz; tarih ve saat kaydedilmez. Bu veriler kimliğinle ilişkilendirilmeyecek biçimde anonim toplanır.</li>
+<li><b>Otomatik olarak:</b> siteyi ve kayıt hizmetini sunan şirketlerin sunucuları bağlantı bilgisi (ör. IP adresi) görebilir. Hukuki sebep: sitenin çalışması ve güvenliği için meşru menfaat (KVKK m.5/2-f). Ekip IP adresini kaydetmez.</li>
+<li><b>Kâğıt üzerinde:</b> senin ve 18 yaşından küçüksen velinin ad soyadı, tarih ve imzası, yüz yüze imzalanan formlarla. Hukuki sebep: gönüllü katılımın belgelenmesi için meşru menfaat (KVKK m.5/2-f). Formlar sitedeki yanıtlarınla eşleştirilmez.</li></ul>
+<p><b>4. Aktarım.</b> Yanıtlar Google Apps Script ile Google E-Tablolar'a kaydedilir; site <span class="uyari">[GitHub Pages]</span> üzerinde barındırılır. Bu şirketlerin sunucuları yurt dışında bulunabilir. Kâğıt formlar internete yüklenmez; yalnızca istenirse TÜBİTAK'a, yarışma jürisine veya izin veren makamlara gösterilir. Raporda yalnızca toplu, anonim sonuçlar yer alır.</p>
+<p><b>5. Saklama.</b> Kâğıt formlar 31 Aralık 2027'ye kadar kilitli bir yerde saklanır, sonra imha edilir. Anonim araştırma verileri bilimsel amaçla saklanabilir.</p>
+<p><b>6. Hakların (KVKK m.11).</b> Verinin işlenip işlenmediğini öğrenme ve bilgi isteme; amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme; aktarıldığı kişileri bilme; düzeltilmesini, silinmesini veya yok edilmesini ve bunların aktarılan kişilere bildirilmesini isteme; yalnızca otomatik analizle aleyhine çıkan sonuca itiraz etme; kanuna aykırı işlemeden doğan zararın giderilmesini isteme hakların vardır. 18 yaşından küçüksen bu hakları velin de kullanabilir. Başvurunu yukarıdaki adrese yazılı olarak veya e-postayla iletebilirsin; en geç 30 gün içinde yanıtlanır. Başvuru reddedilir, yanıt yetersiz olur ya da süresinde verilmezse Kişisel Verileri Koruma Kurulu'na şikâyette bulunulabilir (m.14).</p>
+<p><b>Gönderdikten sonra:</b> yanıtlar anonim olduğu için hangisinin sana ait olduğu bulunamaz; bu nedenle gönderilen yanıtlar silinemez.</p>
+</div>`,
+`<h1>Son adım</h1>
+<p>Başlamadan önce aşağıdakileri işaretle.</p>
+<label class="secim"><input type="checkbox" class="ok"> Aydınlatma metnini okudum.</label>
+<label class="secim"><input type="checkbox" class="ok"> Bu araştırmaya gönüllü olarak katılmak istiyorum. Katılmamanın ya da yarıda bırakmanın notuma etkisi olmadığını biliyorum.</label>`
+];
+const kart = html => { app.innerHTML = `<div class="giris"><div class="kart"><div class="logo">${LOGO}<span>GRAPE<small>Market</small></span></div>${html}</div></div>`; scrollTo(0,0); app.querySelector("h1")?.setAttribute("tabindex","-1"); app.querySelector("h1")?.focus({preventScroll:true}); };
+
+function adim(i){
+  kart(`<div class="adimlar" aria-label="Adım ${i+1} / 5">${ADIMLAR.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join("")}</div>${ADIMLAR[i]}
+  <div class="alt">${i?'<button class="btn cizgili" id="geri">Geri</button>':'<span></span>'}<button class="btn" id="ileri">${i===4?'Alışverişe başla':'Devam'}</button></div>`);
+  const b = $("#ileri");
+  if (i) $("#geri").onclick = () => adim(i-1);
+  if (i===2){ b.disabled = true; app.querySelectorAll("[name=yas]").forEach(r => r.onchange = () => b.disabled = false); }
+  if (i===4){ b.disabled = true; app.querySelectorAll(".ok").forEach(c => c.onchange = () => b.disabled = !!app.querySelector(".ok:not(:checked)")); }
+  b.onclick = () => {
+    if (i===2 && $("[name=yas]:checked").value==="0")
+      return kart("<h1>Şimdilik bu kadar</h1><p>Formlar imzalanmadan çalışmaya katılamazsın. Öğretmenine haber verebilirsin. Hiçbir veri kaydedilmedi; sayfayı kapatabilirsin.</p>");
+    if (i<4) return adim(i+1);
+    veri.onay = true;
+    market();
+  };
+}
+
+// ---------- market ----------
+const fiyat = u => u[4+donem];
+const toplam = () => Math.round(URUNLER.reduce((t,u) => t + (sepet[u[0]]||0)*fiyat(u), 0)*100)/100;
+const kalan = () => Math.round((BUTCE[donem] - toplam())*100)/100;
+const bos = () => !Object.keys(sepet).length;
+const adetHTML = (k,n) => `<div class="adet"><button data-k="${k}" data-d="-1" aria-label="Bir azalt">−</button><span aria-live="polite">${n}</span><button data-k="${k}" data-d="1" aria-label="Bir ekle">+</button></div>`;
+
+function market(){
+  sepet = {}; filtre = "tum"; arama = ""; t0 = Date.now();
+  app.innerHTML = `
+  <header class="ust"><div class="logo">${LOGO}<span>GRAPE<small>Market</small></span></div>
+   <label class="ara"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6d6688" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="ara" type="search" placeholder="Ürün veya kategori ara" aria-label="Ürün ara"></label>
+   <div class="oturum"><div>Oturum No: #${KISA}<br>Bütçe: <b>${TL(BUTCE[donem])}</b></div></div></header>
+  <div class="sayfa">
+   <nav class="menu" aria-label="Kategoriler">${[["tum","Tüm Ürünler"],...GRUPLAR.map(g=>[g,g])].map(([k,t]) => `<button data-f="${esc(k)}" aria-pressed="${k==='tum'}">${ikon(k==="tum"?"tum":GRUP[k])}${esc(t)}</button>`).join("")}</nav>
+   <main><div class="donem"><div><h1>${donem+1}. dönem</h1><p>Bütçen: ${TL(BUTCE[donem])}. İstediğin ürünleri istediğin kadar seç.</p></div></div><div id="raf"></div><p class="dipnot">${BAGIMSIZLIK}</p><p class="dipnot">${FIYAT_NOTU}</p><p class="dipnot">Ürün fotoğrafları: Unsplash. Fotoğraflar temsilidir; bir gruptaki tüm ürünlerde aynı fotoğraf kullanılır.</p></main>
+   <aside class="sepet" id="sepet" aria-label="Sepetim"></aside>
+  </div>
+  <div class="sepet-ac"><div id="mini"></div><button class="btn" id="sepetAc">Sepeti gör</button></div>`;
+  scrollTo(0,0);
+  $("#ara").oninput = e => { arama = e.target.value.toLocaleLowerCase("tr"); raf(); };
+  app.querySelector(".menu").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return;
+    filtre = b.dataset.f; app.querySelectorAll(".menu button").forEach(x => x.setAttribute("aria-pressed", x===b)); raf(); };
+  app.onclick = e => {
+    const b = e.target.closest("[data-k]"); if (b){ degis(b.dataset.k, +b.dataset.d); return; }
+    if (e.target.closest("#sepetAc")) { $("#sepet").classList.add("acik"); const p=document.createElement("div"); p.className="perde"; p.onclick=kapat; document.body.append(p); }
+    if (e.target.closest("#kapat")) kapat();
+    if (e.target.closest("#bosalt") && toplam() && confirm("Sepetteki tüm ürünler çıkarılsın mı?")) { sepet = {}; ciz(); }
+    if (e.target.closest("#bitir")) bitir();
+  };
+  ciz();
+}
+const kapat = () => { $("#sepet").classList.remove("acik"); document.querySelector(".perde")?.remove(); };
+function degis(k,d){
+  if (d>0 && fiyat(urun(k)) > kalan()) return;
+  sepet[k] = Math.max(0,(sepet[k]||0)+d); if (!sepet[k]) delete sepet[k];
+  ciz();
+}
+function ciz(){ raf(); sepetCiz(); }
+function raf(){
+  const html = SIRA.filter(([g]) => filtre==="tum" || filtre===g).map(([g,l]) => {
+    const l2 = l.filter(u => !arama || ad(u).toLocaleLowerCase("tr").includes(arama));
+    if (!l2.length) return "";
+    return `<section class="grup"><h2>${esc(g)}</h2><div class="izgara">${l2.map(u => {
+      const n = sepet[u[0]]||0, yok = fiyat(u) > kalan();
+      return `<article class="urun${n?' secili':''}">${foto(u)}<h3>${esc(ad(u))}</h3><span class="mik">${esc(u[3])}</span><div class="fiyat">${TL(fiyat(u))}</div>
+      ${n ? adetHTML(u[0],n) : `<button class="btn" data-k="${u[0]}" data-d="1"${yok?' disabled':''}>Sepete ekle</button>`}</article>`; }).join("")}</div></section>`;
+  }).join("");
+  $("#raf").innerHTML = html || `<p class="bos">Aramana uyan ürün yok. Farklı bir kelime dene.</p>`;
+  app.querySelectorAll('#raf [data-d="1"]').forEach(b => b.disabled = fiyat(urun(b.dataset.k)) > kalan());
+}
+function sepetCiz(){
+  const ic = URUNLER.filter(u => sepet[u[0]]), k = kalan();
+  $("#sepet").innerHTML = `<div class="sepet-bas"><h2>Sepetim</h2><div><button id="bosalt" aria-label="Sepeti boşalt" title="Sepeti boşalt"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6"/></svg></button><button id="kapat" class="sepet-kapat" aria-label="Sepeti kapat" style="display:none">✕</button></div></div>
+  <div class="liste">${ic.length ? ic.map(u => `<div class="satir">${foto(u)}<div><b>${esc(ad(u))}</b><small>${esc(u[3])} · ${TL(fiyat(u))}</small>${adetHTML(u[0],sepet[u[0]])}</div><span class="tutar">${TL(fiyat(u)*sepet[u[0]])}</span></div>`).join("") : `<p class="bos">Sepetin boş. Ürünlerin altındaki “Sepete ekle” ile başla.</p>`}</div>
+  <div class="toplam"><span>Ara toplam</span><b>${TL(toplam())}</b></div>
+  <div class="toplam kalan${k<Math.min(...URUNLER.map(fiyat))?' sifir':''}"><span>Kalan bütçe</span><span>${TL(k)}</span></div>
+  <button class="btn" id="bitir"${ic.length?'':' disabled'}>Alışverişi tamamla</button>
+  <div class="not"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#4a2690" stroke-width="1.8" aria-hidden="true" style="flex:none"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.01"/></svg><span>${donem+1<N ? "Sepetini onayladığında bir sonraki döneme geçeceksin." : "Bu son dönem. Onayladığında tercihlerin kaydedilecek."}</span></div>`;
+  if (matchMedia("(max-width:1120px)").matches) $("#kapat").style.display = "inline-block";
+  $("#mini").innerHTML = `<b>${TL(toplam())}</b><br><small style="color:var(--yesil)">Kalan ${TL(k)}</small>`;
+}
+function bitir(){
+  if (bos()) return;
+  kapat();
+  veri.donemler.push({ tur: donem+1, butce: BUTCE[donem], harcama: toplam(), kalan: kalan(),
+    sureSn: Math.round((Date.now()-t0)/1000),
+    urunler: URUNLER.map(u => ({ kod:u[0], grup:u[1], ambalaj:u[3], fiyat:fiyat(u), adet: sepet[u[0]]||0 })) });
+  if (++donem < N) {
+    kart(`<h1>${donem}. dönem tamamlandı</h1><p>Şimdi ${donem+1}. döneme geçiyorsun. Ürünler aynı, fiyatlar değişti. Bütçen: <b>${TL(BUTCE[donem])}</b>.</p><div class="alt"><span></span><button class="btn" id="ileri">${donem+1}. döneme başla</button></div>`);
+    $("#ileri").onclick = market;
+  } else gonder();
+}
+
+async function gonder(){
+  kart("<h1>Kaydediliyor…</h1><p>Lütfen sayfayı kapatma.</p>");
+  if (!SHEET_URL){
+    bitti = true;
+    kart(`<h1>Teşekkürler!</h1><p>Test modu: veri sunucuya gönderilmedi.</p><div class="alt"><span></span><button class="btn" id="indir">Veriyi indir (JSON)</button></div>`);
+    $("#indir").onclick = () => { const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([JSON.stringify(veri,null,2)],{type:"application/json"}));
+      a.download = `grape_${veri.oturum}.json`; a.click(); };
+    return;
+  }
+  try {
+    // text/plain: Apps Script'e CORS ön isteği olmadan gönderir
+    const r = await fetch(SHEET_URL,{method:"POST",headers:{"Content-Type":"text/plain"},body:JSON.stringify(veri)});
+    if (!(await r.json()).ok) throw 0;
+    bitti = true;
+    kart("<h1>Teşekkürler!</h1><p>Tercihlerin kaydedildi. Katkın için teşekkür ederiz; sayfayı kapatabilir ve öğretmenine haber verebilirsin.</p>");
+  } catch {
+    kart(`<h1>Kaydedilemedi</h1><p class="uyari">Tercihlerin henüz gönderilmedi. İnternet bağlantını kontrol edip tekrar dene; sayfayı kapatma.</p><div class="alt"><span></span><button class="btn" id="tekrar">Tekrar dene</button></div>`);
+    $("#tekrar").onclick = gonder;
+  }
+}
+onbeforeunload = e => { if (veri.onay && !bitti) e.preventDefault(); };
+adim(0);
+</script>
+</body>
+</html>
