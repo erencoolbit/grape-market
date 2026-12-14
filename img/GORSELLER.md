@@ -5,7 +5,8 @@ Her fotoğraf tek tek açılıp bakıldı: hiçbirinde marka, logo ya da okunur 
 
 | Grup | Fotoğrafçı | Sayfa | Not |
 |---|---|---|---|
-| Makarna | Mehmet Keskin | https://unsplash.com/photos/0pVXXs0tEss | Cam kasede kuru fiyonk makarna (sayfa başlığı "mac and cheese" diyor ama fotoğraf kuru makarna) |
+| Spagetti makarna | Markus Spiske | https://unsplash.com/photos/xSjJ5mTeCoE | Açık fonda kuru spagetti demeti |
+| Kalem makarna | engin akyurt | https://unsplash.com/photos/FK31aLKTuLA | Beyaz fonda kuru penne |
 | Süt | engin akyurt | https://unsplash.com/photos/2rlleYcpvtI | Bardakta süt (başlık "brown liquid" diyor, fotoğraf beyaz süt) |
 | Çay | Dilani Wickramanayake | https://unsplash.com/photos/n3z8h4Yp_L0 | Fincanda demli çay, yanında turuncu yapraklar |
 | Beyaz peynir | Lena Kudryavtseva | https://unsplash.com/photos/Zrc_NGb3eAA | Kalıp beyaz peynir, soldan kırpıldı. İlk aday (cheesecake) elendi |

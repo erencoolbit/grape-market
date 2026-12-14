@@ -118,18 +118,22 @@ summary{cursor:pointer;font-weight:600;color:var(--mor)}
 <div id="app"></div>
 <script>
 // ===== AYARLAR (yalnızca burayı değiştir) =====
-const SHEET_URL = "";              // Apps Script web app adresi. Boşsa test modu: veri indirilir.
+const SHEET_URL = "https://script.google.com/macros/s/AKfycbx5CReQmmFyf2CpTE0WvgfphxfVfmmWdXRI6BgheSkkGmMq5lGSTq3f3J2d0ihroJ6i/exec";              // Apps Script web app adresi. Boşsa test modu: veri indirilir.
 // Her katılımcıya her dönem için bu aralıklardan rastgele bütçe atanır (analiz/tasarim4.py)
 const BUTCE_ARALIK = [[687.35, 1061.02], [898.42, 1347.62], [763.66, 1145.48], [853.5, 1280.24]];
 const BUTCE = BUTCE_ARALIK.map(([a,b]) => Math.round((a + Math.random()*(b-a))*100)/100);
 // Ürün grupları: çizim/ikon adı. Ürün görselleri img/urun/KOD.jpg (Unsplash fotoğrafı + kurgusal marka yazısı). Yüklenmezse çizim görünür.
-const GRUP = {"Makarna":"makarna","Süt":"sut","Çay":"cay","Beyaz peynir":"peynir","Bulaşık deterjanı":"deterjan","Maden suyu":"madensuyu"};
+const GRUP = {"Spagetti makarna":"makarna","Kalem makarna":"makarna","Süt":"sut","Çay":"cay","Beyaz peynir":"peynir","Bulaşık deterjanı":"deterjan","Maden suyu":"madensuyu"};
 // [kod, grup, marka, miktar, 1.-4. dönem fiyatı]  -- KURGUSAL MARKALAR, SİMÜLASYON FİYATLARI (analiz/tasarim4.py)
 const URUNLER = [
- ["MAK1","Makarna","Arvena","500 g",39.95,57.45,44.45,65.45],
- ["MAK2","Makarna","Tolmi","500 g",27.45,42.45,35.95,40.45],
- ["MAK3","Makarna","Selvo","500 g",26.45,38.45,34.45,42.45],
- ["MAK4","Makarna","Durna","500 g",18.45,18.95,14.95,14.95],
+ ["SPA1","Spagetti makarna","Arvena","500 g",43.95,73.45,52.95,65.45],
+ ["SPA2","Spagetti makarna","Tolmi","500 g",35.45,30.45,39.45,40.45],
+ ["SPA3","Spagetti makarna","Selvo","500 g",33.95,34.45,32.45,38.95],
+ ["SPA4","Spagetti makarna","Durna","500 g",15.95,23.95,15.95,17.95],
+ ["KAL1","Kalem makarna","Arvena","500 g",47.45,52.45,62.45,69.45],
+ ["KAL2","Kalem makarna","Tolmi","500 g",32.45,42.45,28.45,31.45],
+ ["KAL3","Kalem makarna","Selvo","500 g",26.45,31.95,37.95,32.95],
+ ["KAL4","Kalem makarna","Durna","500 g",16.95,18.95,13.45,16.45],
  ["SUT1","Süt","Lavi","1 L",67.95,67.95,63.45,98.45],
  ["SUT2","Süt","Mirsa","1 L",57.45,88.95,53.95,71.45],
  ["SUT3","Süt","Pelva","1 L",65.45,56.45,66.95,58.95],
@@ -151,7 +155,7 @@ const URUNLER = [
  ["SU3","Maden suyu","Soyka","6x200 ml",61.45,69.45,49.45,65.95],
  ["SU4","Maden suyu","Sudora","6x200 ml",43.95,51.95,48.95,41.45]
 ];
-const SURUM = "site-0.9-ogrenci-4donem";  // aydınlatma metni sürümü: 2026-12-v2.1-ogrenci
+const SURUM = "site-1.0-ogrenci-4donem";  // aydınlatma metni sürümü: 2026-12-v2.1-ogrenci
 const FIYAT_NOTU = "GRAPE sanal marketinde gösterilen tüm ürün fiyatları araştırma kapsamında oluşturulmuş simülasyon değerleridir. Gerçek piyasa fiyatlarını temsil etmez.";
 const BAGIMSIZLIK = "GRAPE, bağımsız bir öğrenci araştırması kapsamında geliştirilmiş sanal market simülasyonudur. Platformdaki marka adları kurgusaldır; gerçek bir marka veya şirketle bağlantısı yoktur.";
 // ===============================================
@@ -200,7 +204,7 @@ let donem = 0, sepet = {}, filtre = "tum", arama = "", t0 = 0;
 const ADIMLAR = [
 `<h1>GRAPE Market'e hoş geldin</h1>
 <p>Bu bir araştırma çalışması. ${N} dönem boyunca sanal bir markette alışveriş yapacaksın.</p>
-<p>Her dönemde sana bir bütçe verilecek. Raflarda altı ürün grubu ve her grupta dört marka var. Fiyatlar ve bütçen dönemden döneme değişecek. İstediğin ürünleri istediğin kadar seçerek kendi sepetini oluştur.</p>
+<p>Her dönemde sana bir bütçe verilecek. Raflarda yedi ürün grubu ve her grupta dört marka var. Fiyatlar ve bütçen dönemden döneme değişecek. İstediğin ürünleri istediğin kadar seçerek kendi sepetini oluştur.</p>
 <div class="not">Yaklaşık 20 dakika sürer. Gerçek para ve ödeme yoktur; markalar kurgusaldır.</div>
 <p class="dipnot">${BAGIMSIZLIK}</p>`,
 `<h1>Nasıl işleyecek?</h1>
