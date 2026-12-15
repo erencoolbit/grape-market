@@ -41,6 +41,7 @@ h1[tabindex]{outline:none}
 details{margin-top:14px;border:1.5px solid var(--cizgi);border-radius:14px;padding:12px 16px}
 summary{cursor:pointer;font-weight:600;color:var(--mor)}
 .uyari{color:var(--kirmizi)}
+.kod{border:1.5px solid var(--cizgi);border-radius:12px;padding:10px 14px;width:100%}
 .kvkk{max-height:52vh;overflow:auto;border:1.5px solid var(--cizgi);border-radius:14px;padding:4px 18px;font-size:15px}
 .kvkk ul{padding-left:18px}
 /* ---- market ---- */
@@ -137,6 +138,8 @@ body:has(.perde){overflow:hidden}
 <script>
 // ===== AYARLAR (yalnızca burayı değiştir) =====
 const SHEET_URL = "https://script.google.com/macros/s/AKfycbx5CReQmmFyf2CpTE0WvgfphxfVfmmWdXRI6BgheSkkGmMq5lGSTq3f3J2d0ihroJ6i/exec";              // Apps Script web app adresi. Boşsa test modu: veri indirilir.
+// Aile kodu anahtarı (bkz. AILE_KODU.md). true: kod sorulur ve kaydedilir; aydınlatma metni ve sürüm buna göre değişir.
+const AILE_KODU = false;
 // Her katılımcıya her dönem için bu aralıklardan rastgele bütçe atanır (analiz/tasarim4.py)
 const BUTCE_ARALIK = [[687.35, 1061.02], [898.42, 1347.62], [763.66, 1145.48], [853.5, 1280.24]];
 const BUTCE = BUTCE_ARALIK.map(([a,b]) => Math.round((a + Math.random()*(b-a))*100)/100);
@@ -194,7 +197,7 @@ const URUNLER = [
  ["B006-001","Süt ve Süt Ürünleri","Pelva Beyaz Süzme Peynir 250g","250 g",101.04,132.87,101.04,132.87],
  ["B006-002","Süt ve Süt Ürünleri","Ağıl Tam Yağlı Beyaz Peynir 1 kg","1 kg",374.23,492.11,374.23,492.11],
  ["B006-003","Süt ve Süt Ürünleri","Beyzar Beyaz Peynir 800g","800 g",323.33,425.18,323.33,425.18],
- ["B006-004","Süt ve Süt Ürünleri","Kalmo Süzme Tam Yağlı Beyaz Peynir","adet/paket (ambalaj bilgisi kontrol edilmeli)",187.11,246.06,187.11,246.06],
+ ["B006-004","Süt ve Süt Ürünleri","Kalmo Süzme Tam Yağlı Beyaz Peynir","1 paket",187.11,246.06,187.11,246.06],
  ["B006-005","Süt ve Süt Ürünleri","Sarnı Yarım Yağlı Süzme Peynir 1 kg","1 kg",419.14,551.16,419.14,551.16],
  ["B006-006","Süt ve Süt Ürünleri","Lavi Kültürlü Beyaz Peynir 500g","500 g",187.11,246.06,187.11,246.06],
  ["B006-007","Süt ve Süt Ürünleri","Lavi Tam Yağlı Beyaz Peynir 750g","750 g",280.67,369.08,280.67,369.08],
@@ -235,7 +238,7 @@ const URUNLER = [
  ["B014-003","Süt ve Süt Ürünleri","Gümüşkap Çilekli Kefircik 250 Ml","250 ml",22.43,29.5,22.43,29.5],
  ["B014-004","Süt ve Süt Ürünleri","Lavi Sade Kefir 1L","1 L",76.05,100,76.05,100],
  ["B014-005","Süt ve Süt Ürünleri","Gümüşkap Laktozsuz Kefir 250 Ml","250 ml",22.43,29.5,22.43,29.5],
- ["B014-006","Süt ve Süt Ürünleri","Lavi Çilekli Kefir","adet/paket (ambalaj bilgisi kontrol edilmeli)",76.05,100,76.05,100],
+ ["B014-006","Süt ve Süt Ürünleri","Lavi Çilekli Kefir","1 paket",76.05,100,76.05,100],
  ["G001-001","Et, Tavuk ve Şarküteri","Tavra Piliç Baget Kg","kg",114.07,150,114.07,150],
  ["G002-001","Et, Tavuk ve Şarküteri","Tavra Piliç Bonfile Kg","kg",258.56,340,258.56,340],
  ["G003-001","Et, Tavuk ve Şarküteri","Tavra Piliç Kanat Kg","kg",174.9,230,174.9,230],
@@ -270,7 +273,7 @@ const URUNLER = [
  ["G016-006","Et, Tavuk ve Şarküteri","Lezran Hindi Kokteyl Sosis 140 g","140 g",53.23,70,53.23,70],
  ["G010-004","Et, Tavuk ve Şarküteri","Üçler Nostalji Dana Sucuk 300 g","300 g",239.54,315,239.54,315],
  ["G010-005","Et, Tavuk ve Şarküteri","Sarnı Dana Kangal Sucuk 400 g","400 g",357.72,470.4,357.72,470.4],
- ["G010-006","Et, Tavuk ve Şarküteri","Meydan Daha Kangal Sucuk 350 g","350 g",279.47,367.5,279.47,367.5],
+ ["G010-006","Et, Tavuk ve Şarküteri","Meydan Dana Kangal Sucuk 350 g","350 g",279.47,367.5,279.47,367.5],
  ["G017-001","Et, Tavuk ve Şarküteri","Birlikli Dana Kıyma 400 g","400 g",231.56,304.5,231.56,304.5],
  ["G017-002","Et, Tavuk ve Şarküteri","Güven Dana Kıyma 400 g","400 g",231.56,304.5,231.56,304.5],
  ["G017-003","Et, Tavuk ve Şarküteri","Usta Satır Dana Kıyma 400 g","400 g",231.56,304.5,231.56,304.5],
@@ -315,7 +318,7 @@ const URUNLER = [
  ["C011-003","Temel Gıda","Tekyağ Ayçiçek Yağı 5 L","5 L",355.13,467,355.13,467],
  ["C011-004","Temel Gıda","Zeyda Ayçiçek Yağı 5 L","5 L",355.13,467,355.13,467],
  ["C012-001","Temel Gıda","Zeyda Zeytinyağı Natürel Sızma 1 L","1 L",195.16,256.63,195.16,256.63],
- ["C012-002","Temel Gıda","Altuna Zeytinyağı Rviera 2 L","2 L",390.31,513.26,390.31,513.26],
+ ["C012-002","Temel Gıda","Altuna Zeytinyağı Riviera 2 L","2 L",390.31,513.26,390.31,513.26],
  ["C012-003","Temel Gıda","Altuna Zeytinyağı Natürel Sızma 2 L","2 L",390.31,513.26,390.31,513.26],
  ["C012-004","Temel Gıda","Egebir Zeytinyağı Natürel Sızma 1 L","1 L",195.16,256.63,195.16,256.63],
  ["C013-001","Temel Gıda","Yurtşeker Toz Şeker 5 kg","5 kg",182.09,239.45,182.09,239.45],
@@ -452,12 +455,12 @@ const URUNLER = [
  ["H001-023","İçecekler","Çiğdem İçme Suyu 1,5 L","1,5 L",11.41,15,11.41,15],
  ["H001-024","İçecekler","Çiğdem İçme Suyu 5 L","5 L",19.01,25,19.01,25],
  ["H001-025","İçecekler","Çiğdem İçme Suyu 19 L","19 L",45.63,60,45.63,60],
- ["H002-001","İçecekler","Kayra Sade Maden Suyu 6 x 200 mL","200 ml",37.95,49.9,37.95,49.9],
- ["H002-002","İçecekler","Mineva Sade Maden Suyu 6 x 200 mL","200 ml",37.95,49.9,37.95,49.9],
- ["H002-003","İçecekler","Soyka Sade Maden Suyu 6 x 200 mL","200 ml",37.95,49.9,37.95,49.9],
- ["H002-004","İçecekler","Sudora Sade Maden Suyu 6 x 200 mL","200 ml",37.95,49.9,37.95,49.9],
- ["H002-005","İçecekler","Zirve Sade Maden Suyu 6 x 200 mL","200 ml",37.95,49.9,37.95,49.9],
- ["H002-006","İçecekler","Avela Sade Maden Suyu 6 x 200 mL","200 ml",37.95,49.9,37.95,49.9],
+ ["H002-001","İçecekler","Kayra Sade Maden Suyu 6 x 200 mL","6 x 200 ml",37.95,49.9,37.95,49.9],
+ ["H002-002","İçecekler","Mineva Sade Maden Suyu 6 x 200 mL","6 x 200 ml",37.95,49.9,37.95,49.9],
+ ["H002-003","İçecekler","Soyka Sade Maden Suyu 6 x 200 mL","6 x 200 ml",37.95,49.9,37.95,49.9],
+ ["H002-004","İçecekler","Sudora Sade Maden Suyu 6 x 200 mL","6 x 200 ml",37.95,49.9,37.95,49.9],
+ ["H002-005","İçecekler","Zirve Sade Maden Suyu 6 x 200 mL","6 x 200 ml",37.95,49.9,37.95,49.9],
+ ["H002-006","İçecekler","Avela Sade Maden Suyu 6 x 200 mL","6 x 200 ml",37.95,49.9,37.95,49.9],
  ["H003-001","İçecekler","Zirve Meyveli Elma 200 mL","200 ml",15.21,20,15.21,20],
  ["H003-002","İçecekler","Zirve Meyveli Limon 200 mL","200 ml",15.21,20,15.21,20],
  ["H003-003","İçecekler","Zirve Meyveli Karpuz-Çilek 200 mL","200 ml",15.21,20,15.21,20],
@@ -568,18 +571,18 @@ const URUNLER = [
  ["I003-001","Temizlik ve Kişisel Bakım","Mirel Bulaşık Deterjanı 650 mL","650 ml",62.96,81.9,62.96,81.9],
  ["I003-002","Temizlik ve Kişisel Bakım","Parlo Bulaşık Deterjanı 650 mL","650 ml",52.47,68.25,52.47,68.25],
  ["I003-003","Temizlik ve Kişisel Bakım","Tombik Bulaşık Deterjanı 650 mL","650 ml",52.47,68.25,52.47,68.25],
- ["I004-001","Temizlik ve Kişisel Bakım","Mirel Bulaşık Makinesi Tableti 30'lu","30'li paket",215.24,279.9,215.24,279.9],
- ["I004-002","Temizlik ve Kişisel Bakım","Klina Bulaşık Makinesi Tableti 30'lu","30'li paket",215.24,279.9,215.24,279.9],
- ["I004-003","Temizlik ve Kişisel Bakım","Parlo Bulaşık Makinesi Tableti 30'lu","30'li paket",215.24,279.9,215.24,279.9],
+ ["I004-001","Temizlik ve Kişisel Bakım","Mirel Bulaşık Makinesi Tableti 30'lu","30'lu paket",215.24,279.9,215.24,279.9],
+ ["I004-002","Temizlik ve Kişisel Bakım","Klina Bulaşık Makinesi Tableti 30'lu","30'lu paket",215.24,279.9,215.24,279.9],
+ ["I004-003","Temizlik ve Kişisel Bakım","Parlo Bulaşık Makinesi Tableti 30'lu","30'lu paket",215.24,279.9,215.24,279.9],
  ["I005-001","Temizlik ve Kişisel Bakım","Sudem Çamaşır Suyu 750 mL","750 ml",37.48,48.75,37.48,48.75],
  ["I005-002","Temizlik ve Kişisel Bakım","Akça Çamaşır Suyu 750 mL","750 ml",37.48,48.75,37.48,48.75],
  ["I005-003","Temizlik ve Kişisel Bakım","Tombik Çamaşır Suyu 750 mL","750 ml",37.48,48.75,37.48,48.75],
- ["I006-001","Temizlik ve Kişisel Bakım","Ferli 16'lı Tuvalet Kağıdı","16'li paket",229.86,299,229.86,299],
- ["I006-002","Temizlik ve Kişisel Bakım","Pamira 16'lı Tuvalet Kağıdı","16'li paket",199.88,260,199.88,260],
- ["I006-003","Temizlik ve Kişisel Bakım","Melis 16'lı Tuvalet Kağıdı","16'li paket",199.88,260,199.88,260],
- ["I007-001","Temizlik ve Kişisel Bakım","Ferli Kağıt Havlu 6'lı","6'li paket",159.13,207,159.13,207],
- ["I007-002","Temizlik ve Kişisel Bakım","Pamira Kağıt Havlu 6'lı","6'li paket",138.38,180,138.38,180],
- ["I007-003","Temizlik ve Kişisel Bakım","Selin Kağıt Havlu 6'lı","6'li paket",138.38,180,138.38,180],
+ ["I006-001","Temizlik ve Kişisel Bakım","Ferli 16'lı Tuvalet Kağıdı","16'lı paket",229.86,299,229.86,299],
+ ["I006-002","Temizlik ve Kişisel Bakım","Pamira 16'lı Tuvalet Kağıdı","16'lı paket",199.88,260,199.88,260],
+ ["I006-003","Temizlik ve Kişisel Bakım","Melis 16'lı Tuvalet Kağıdı","16'lı paket",199.88,260,199.88,260],
+ ["I007-001","Temizlik ve Kişisel Bakım","Ferli Kağıt Havlu 6'lı","6'lı paket",159.13,207,159.13,207],
+ ["I007-002","Temizlik ve Kişisel Bakım","Pamira Kağıt Havlu 6'lı","6'lı paket",138.38,180,138.38,180],
+ ["I007-003","Temizlik ve Kişisel Bakım","Selin Kağıt Havlu 6'lı","6'lı paket",138.38,180,138.38,180],
  ["I008-001","Temizlik ve Kişisel Bakım","Lemira Şampuan 450 mL","450 ml",101.14,131.57,101.14,131.57],
  ["I008-002","Temizlik ve Kişisel Bakım","Panora Şampuan 450 mL","450 ml",121.37,157.88,121.37,157.88],
  ["I008-003","Temizlik ve Kişisel Bakım","Saçal Şampuan 450 mL","450 ml",126.43,164.46,126.43,164.46],
@@ -596,7 +599,8 @@ const URUNLER = [
  ["I012-002","Temizlik ve Kişisel Bakım","Dalya Sıvı El Sabunu 500 mL","500 ml",26.91,35,26.91,35],
  ["I012-003","Temizlik ve Kişisel Bakım","Pazarım Sıvı El Sabunu 500 mL","500 ml",24.75,32.2,24.75,32.2]
 ];
-const SURUM = "site-2.4-ogrenci-ebeveyn-451urun-4donem";  // aydınlatma metni sürümü: 2026-12-v5-ogrenci-ebeveyn
+const SURUM = "site-2.5-ogrenci-ebeveyn-451urun-4donem" + (AILE_KODU ? "-aile" : "");
+const METIN = "2026-12-v6-ogrenci-ebeveyn" + (AILE_KODU ? "-aile" : "");  // aydınlatma metni sürümü
 const FIYAT_NOTU = "GRAPE sanal marketinde gösterilen tüm ürün fiyatları araştırma kapsamında oluşturulmuş simülasyon değerleridir. Gerçek piyasa fiyatlarını temsil etmez.";
 const BAGIMSIZLIK = "GRAPE, bağımsız bir öğrenci araştırması kapsamında geliştirilmiş sanal market simülasyonudur. Platformdaki marka adları kurgusaldır; gerçek bir marka veya şirketle bağlantısı yoktur.";
 // ===============================================
@@ -621,6 +625,8 @@ const N = BUTCE.length;
 const GRUPLAR = Object.keys(GRUP);
 const urun = k => URUNLER.find(u => u[0]===k);
 const ad = u => u[2];
+// arama için: küçük harf, ı=i ("ice" yazınca "Ice Tea" de bulunsun)
+const sade = s => s.toLocaleLowerCase("tr").replace(/ı/g,"i");
 const karistir = a => { a = [...a]; for (let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]];} return a; };
 // sıra katılımcıya göre rastgele, dönemler arasında aynı
 const SIRA = karistir(GRUPLAR).map(g => [g, karistir(URUNLER.filter(u => u[1]===g))]);
@@ -656,16 +662,16 @@ const ADIMLAR = [
 <label class="secim"><input type="radio" name="yas" value="1"> Evet, formlar imzalandı</label>
 <label class="secim"><input type="radio" name="yas" value="0"> Hayır ya da emin değilim</label>`,
 `<h1>Aydınlatma metni</h1>
-<p class="dipnot" style="margin:0 0 12px">GRAPE Market Aydınlatma Metni (sürüm: 2026-12-v5-ogrenci-ebeveyn)</p>
+<p class="dipnot" style="margin:0 0 12px">GRAPE Market Aydınlatma Metni (sürüm: ${METIN})</p>
 <div class="kvkk">
 <p><b>1. Veri sorumlusu ve iletişim</b></p>
 <p>Veri sorumlusu ve proje danışmanı: Alper Örnek<br>Araştırmacılar: Esma Karagül, Eren Kemiksizoğlu<br>E-posta: erenkem54@hotmail.com, esmakaragul74@gmail.com<br>Yazışma adresi: Sakarya Erol Olçok Anadolu Lisesi, İstiklal Mah. Prof. Dr. Necmettin Erbakan Bulvarı No: 23, Serdivan / Sakarya</p>
 <p><b>2. Araştırmanın amacı</b></p>
 <p>Bu araştırma, TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması için yürütülmektedir. Amaç, farklı fiyat ve bütçe koşullarında yapılan sanal alışveriş tercihlerini matematiksel ve ekonomik yöntemlerle incelemektir. Dört dönemlik sanal market alışverişi yaparsın. Gerçek satış, ödeme veya teslimat yoktur.</p>
 <p><b>3. Toplanan veriler ve toplama yöntemi</b></p>
-<p>İnternet sitesi aracılığıyla elektronik ortamda: rastgele oluşturulan oturum numarası, seçtiğin ürünler ve adetleri, gösterilen fiyatlar, sana atanan bütçe, harcaman, ürünlerin ekrandaki sırası, her dönemde geçen süre ve öğrenci ile bir ebeveynine verilen isimsiz aile kodu (yalnızca iki yanıtı eşleştirmek için).</p>
+<p>İnternet sitesi aracılığıyla elektronik ortamda: rastgele oluşturulan oturum numarası, seçtiğin ürünler ve adetleri, gösterilen fiyatlar, sana atanan bütçe, harcaman, ürünlerin ekrandaki sırası${AILE_KODU ? ", her dönemde geçen süre ve öğrenci ile bir ebeveynine verilen isimsiz aile kodu (yalnızca iki yanıtı eşleştirmek için)" : " ve her dönemde geçen süre"}.</p>
 <p>Site ad, soyad, okul numarası, sınıf, yaş, cinsiyet, telefon veya e-posta adresi sormaz. Oturum numarasını kimliğinle eşleştiren bir liste tutulmaz.</p>
-<p>Kâğıt ortamında: öğrenci gönüllü katılım formu, ebeveyn gönüllü katılım formu ve 18 yaşından küçükler için veli onam formu (ad, soyad, imza, tarih; veli onam formunda ayrıca öğrencinin sınıfı ve okul numarası). Formlar alışveriş verilerinden ayrı saklanır; oturum numarası veya aile koduyla ilişkilendirilmez.</p>
+<p>Kâğıt ortamında: öğrenci gönüllü katılım formu, ebeveyn gönüllü katılım formu ve 18 yaşından küçükler için veli onam formu (ad, soyad, imza, tarih; veli onam formunda ayrıca öğrencinin sınıfı ve okul numarası). Formlar alışveriş verilerinden ayrı saklanır; oturum numarası${AILE_KODU ? " veya aile koduyla" : "yla"} ilişkilendirilmez.</p>
 <p><b>4. İşleme amaçları ve hukuki sebepler</b></p>
 <ul><li>Alışveriş verileri araştırma analizinde kullanılır. Hukuki sebep: 6698 sayılı Kanun m.5/2(f), temel hak ve özgürlüklerine zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (bilimsel araştırmanın yürütülmesi).</li>
 <li>Formlardaki veriler katılım iznini belgelemek için kullanılır. Hukuki sebep: m.5/2(e), bir hakkın tesisi, kullanılması veya korunması için zorunlu olması.</li></ul>
@@ -683,22 +689,27 @@ const ADIMLAR = [
 `<h1>Son adım</h1>
 <p>Başlamadan önce aşağıdakileri işaretle.</p>
 <label class="secim"><input type="checkbox" class="ok"> Aydınlatma metnini okudum.</label>
-<label class="secim"><input type="checkbox" class="ok"> Bu araştırmaya gönüllü olarak katılmak istiyorum. Katılmamanın ya da yarıda bırakmanın notuma etkisi olmadığını biliyorum.</label>`
+<label class="secim"><input type="checkbox" class="ok"> Bu araştırmaya gönüllü olarak katılmak istiyorum. Katılmamanın ya da yarıda bırakmanın notuma etkisi olmadığını biliyorum.</label>
+${AILE_KODU ? `<p><label for="aile">Sana verilen aile kodu</label><br><input id="aile" class="kod" maxlength="20" autocomplete="off"></p>` : ""}`
 ];
 const kart = html => { app.innerHTML = `<div class="giris"><div class="kart"><div class="logo">${LOGO}<span>GRAPE<small>Market</small></span></div>${html}</div></div>`; scrollTo(0,0); app.querySelector("h1")?.setAttribute("tabindex","-1"); app.querySelector("h1")?.focus({preventScroll:true}); };
 
+// aile kodu: büyük harf, yalnızca harf, rakam ve tire
+const kodOku = () => $("#aile").value.toUpperCase().replace(/[^A-ZÇĞİÖŞÜ0-9-]/g,"");
 function adim(i){
   kart(`<div class="adimlar" aria-label="Adım ${i+1} / 5">${ADIMLAR.map((_,j)=>`<i class="${j<=i?'on':''}"></i>`).join("")}</div>${ADIMLAR[i]}
   <div class="alt">${i?'<button class="btn cizgili" id="geri">Geri</button>':'<span></span>'}<button class="btn" id="ileri">${i===4?'Alışverişe başla':'Devam'}</button></div>`);
   const b = $("#ileri");
   if (i) $("#geri").onclick = () => adim(i-1);
   if (i===2){ b.disabled = true; app.querySelectorAll("[name=yas]").forEach(r => r.onchange = () => b.disabled = false); }
-  if (i===4){ b.disabled = true; app.querySelectorAll(".ok").forEach(c => c.onchange = () => b.disabled = !!app.querySelector(".ok:not(:checked)")); }
+  if (i===4){ const hazir = () => b.disabled = !!app.querySelector(".ok:not(:checked)") || (AILE_KODU && !kodOku());
+    app.querySelectorAll(".ok").forEach(c => c.onchange = hazir); if (AILE_KODU) $("#aile").oninput = hazir; hazir(); }
   b.onclick = () => {
     if (i===2 && $("[name=yas]:checked").value==="0")
       return kart("<h1>Şimdilik bu kadar</h1><p>Formlar imzalanmadan çalışmaya katılamazsın. Öğretmenine haber verebilirsin. Hiçbir veri kaydedilmedi; sayfayı kapatabilirsin.</p>");
     if (i<4) return adim(i+1);
     veri.onay = true;
+    if (AILE_KODU) veri.aile = kodOku();
     market();
   };
 }
@@ -723,7 +734,7 @@ function market(){
   </div>
   <div class="sepet-ac"><div id="mini"></div><button class="btn" id="sepetAc">Sepeti gör</button></div>`;
   scrollTo(0,0);
-  $("#ara").oninput = e => { arama = e.target.value.toLocaleLowerCase("tr"); raf(); };
+  $("#ara").oninput = e => { arama = sade(e.target.value); raf(); };
   app.querySelector(".menu").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return;
     filtre = b.dataset.f; app.querySelectorAll(".menu button").forEach(x => x.setAttribute("aria-pressed", x===b)); raf();
     const m = app.querySelector("main"); if (m.getBoundingClientRect().top < 0) m.scrollIntoView(); };
@@ -890,7 +901,7 @@ const BILGI = {
 "I011":["Alkol, su, parfüm, alüminyum klorohidrat",null,"z"],
 "I012":["Su, sodyum lauret sülfat, gliserin, parfüm, koruyucu",null,"z"]
 };
-const BILGI_FARK = [["B001","Yarım Yağlı|%2",null,[46.0,1.5,1.0,4.8,4.8,0.0,3.2,0.1]],["B001","Yağsız",null,[35.0,0.1,0.1,5.0,5.0,0.0,3.4,0.1]],["B001","Laktozsuz","Laktozu parçalanmış yarım yağlı inek sütü, laktaz enzimi",[46.0,1.5,1.0,4.8,4.8,0.0,3.2,0.1]],["B006","Yarım Yağlı",null,[185.0,12.0,8.0,4.0,4.0,0.0,16.0,2.5]],["B012","Vegan","Su, bitkisel yağ, stabilizör, emülgatör",[200.0,20.0,17.0,4.0,1.0,0.5,0.5,0.1]],["H004","Zero|Şekersiz|Light","Su, karbondioksit, renklendirici (karamel), fosforik asit, tatlandırıcı (aspartam, asesülfam K), aroma, kafein",[0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],["H010","Şekersiz","Su, limon suyu, tatlandırıcı (sukraloz)",[6.0,0.0,0.0,1.5,0.5,0.0,0.0,0.0]]];
+const BILGI_FARK = [["C012","Riviera","Riviera zeytinyağı (rafine ve natürel zeytinyağı karışımı)",[900.0,100.0,14.0,0.0,0.0,0.0,0.0,0.0]],["H007","Şekersiz","Su, karbondioksit, sitrik asit, aroma, tatlandırıcı (sukraloz)",[1.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],["B001","%2\\.5",null,[50.0,2.5,1.6,4.7,4.7,0.0,3.2,0.1]],["B001","Yarım Yağlı",null,[46.0,1.5,1.0,4.8,4.8,0.0,3.2,0.1]],["B001","Yağsız",null,[35.0,0.1,0.1,5.0,5.0,0.0,3.4,0.1]],["B001","Laktozsuz","Laktozu parçalanmış yarım yağlı inek sütü, laktaz enzimi",[46.0,1.5,1.0,4.8,4.8,0.0,3.2,0.1]],["B006","Yarım Yağlı",null,[185.0,12.0,8.0,4.0,4.0,0.0,16.0,2.5]],["B012","Vegan","Su, bitkisel yağ, stabilizör, emülgatör",[200.0,20.0,17.0,4.0,1.0,0.5,0.5,0.1]],["H004","Zero|Şekersiz|Light","Su, karbondioksit, renklendirici (karamel), fosforik asit, tatlandırıcı (aspartam, asesülfam K), aroma, kafein",[0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],["H010","Şekersiz","Su, limon suyu, tatlandırıcı (sukraloz)",[6.0,0.0,0.0,1.5,0.5,0.0,0.0,0.0]]];
 const SAKLAMA = {m:"Buzdolabında saklayın, tüketmeden önce yıkayın.",o:"Serin ve güneş almayan yerde saklayın.",s:"0-4 °C'de buzdolabında saklayın.",k:"Serin ve kuru yerde saklayın.",a:"Serin yerde saklayın; açtıktan sonra buzdolabında tutun.",e:"Serin ve kuru yerde, ambalajı kapalı saklayın.",i:"Güneş almayan serin yerde saklayın.",c:"Çocukların erişemeyeceği yerde saklayın. Gözle temasından kaçının.",p:"Kuru yerde saklayın.",z:"Oda sıcaklığında saklayın. Yutmayın."};
 function bilgiAc(u){
   const g = u[0].slice(0,4);
@@ -915,7 +926,7 @@ function bilgiAc(u){
 }
 function raf(){
   const html = SIRA.filter(([g]) => filtre==="tum" || filtre===g).map(([g,l]) => {
-    const l2 = l.filter(u => !arama || ad(u).toLocaleLowerCase("tr").includes(arama));
+    const l2 = l.filter(u => !arama || sade(ad(u)+" "+u[1]).includes(arama));
     if (!l2.length) return "";
     return `<section class="grup"><h2>${esc(g)}</h2><div class="izgara">${l2.map(u => {
       const n = sepet[u[0]]||0, yok = fiyat(u) > kalan();
