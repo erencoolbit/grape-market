@@ -64,6 +64,20 @@ summary{cursor:pointer;font-weight:600;color:var(--mor)}
 .izgara{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:14px}
 .urun{background:#fff;border:1px solid var(--cizgi);border-radius:18px;padding:12px;display:flex;flex-direction:column}
 .urun.secili{border-color:var(--mor2);box-shadow:0 0 0 1.5px var(--mor2)}
+.urun .foto{position:relative;aspect-ratio:1;margin-bottom:8px}
+.urun .foto img{width:100%;height:100%;object-fit:contain;display:block}
+.urun .foto b{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);max-width:100%;white-space:nowrap;background:#fffdf7;border:1.5px solid var(--mor2);border-radius:8px;padding:1px 10px;font-size:13px}
+.urun{cursor:pointer}
+.urun .ad{border:0;background:none;padding:0;font:inherit;color:inherit;text-align:left;cursor:pointer}
+.bilgi{width:min(640px,100%);max-width:100%;max-height:80vh;margin:auto auto 0;border:0;border-radius:24px 24px 0 0;padding:20px 24px 28px;overflow:auto}
+.bilgi::backdrop{background:#0006}
+.bilgi form{float:right}
+.bilgi form button{border:0;background:none;font-size:22px;cursor:pointer}
+.bilgi h2{font-size:21px;margin-bottom:6px}
+.bilgi h3{font-size:16px;margin-top:16px}
+.bilgi table{width:100%;border-collapse:collapse}
+.bilgi th,.bilgi td{border-bottom:1px solid var(--cizgi);padding:5px 0;font-weight:400;text-align:left}
+.bilgi td{text-align:right}
 .urun h3{font-size:16px;font-weight:600}
 .urun .mik{color:var(--gri);font-size:14px}
 .urun .fiyat{font-size:19px;font-weight:700;margin:6px 0 10px}
@@ -102,11 +116,19 @@ summary{cursor:pointer;font-weight:600;color:var(--mor)}
  .perde{position:fixed;inset:0;background:#1e153866;z-index:8}}
 @media (max-width:760px){.ust{grid-template-columns:1fr auto;padding:12px 16px;gap:12px}.ara{grid-column:1/-1;grid-row:2}
  .logo{font-size:22px}.oturum{padding:6px 12px;font-size:13px}
- .sayfa{grid-template-columns:1fr;padding:16px;gap:14px}
- .menu{position:static;display:flex;overflow-x:auto;gap:6px;padding:8px;border-radius:16px}
+ .ust{position:static}
+ .sayfa{display:flex;flex-direction:column;align-items:stretch;padding:16px 16px 100px;gap:14px}
+ .menu{top:0;z-index:5;display:flex;overflow-x:auto;gap:6px;padding:8px;border-radius:16px;box-shadow:0 6px 16px #1e15381a}
+ .sepet{max-height:90vh;max-height:90dvh;padding:18px}.sepet .not{margin-top:10px;padding:8px 12px;font-size:13px}.sepet-bas h2{font-size:20px}
+ main{scroll-margin-top:72px}
+ .satir .adet{width:130px}.satir .adet button{width:42px;height:38px}
+ .bilgi form button{padding:6px 10px}
  .menu button{width:auto;white-space:nowrap;padding:9px 14px}
  .izgara{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.urun{padding:10px}
  .kart{padding:26px 20px}}
+body:has(.perde){overflow:hidden}
+@media (min-width:761px){main{scroll-margin-top:96px}}
+.liste{overscroll-behavior:contain}
 @media (prefers-reduced-motion:no-preference){.sepet.acik{animation:yukari .2s ease-out}@keyframes yukari{from{transform:translateY(30px);opacity:0}}}
 </style>
 </head>
@@ -119,36 +141,36 @@ const SHEET_URL = "https://script.google.com/macros/s/AKfycbx5CReQmmFyf2CpTE0Wvg
 const BUTCE_ARALIK = [[687.35, 1061.02], [898.42, 1347.62], [763.66, 1145.48], [853.5, 1280.24]];
 const BUTCE = BUTCE_ARALIK.map(([a,b]) => Math.round((a + Math.random()*(b-a))*100)/100);
 // Kategori: ikon adı.
-const GRUP = {"Meyve, Sebze":"tum","Süt ve Süt Ürünleri":"sut","Et, Tavuk ve Şarküteri":"peynir","Temel Gıda":"makarna","Kahvaltılık Ürünler":"cay","Ekmek ve Unlu Mamuller":"makarna","Atıştırmalıklar":"peynir","İçecekler":"madensuyu","Temizlik ve Kişisel Bakım":"deterjan"};
+const GRUP = {"Meyve ve Sebze":"tum","Süt ve Süt Ürünleri":"sut","Et, Tavuk ve Şarküteri":"peynir","Temel Gıda":"makarna","Kahvaltılık Ürünler":"cay","Ekmek ve Unlu Mamuller":"makarna","Atıştırmalıklar":"peynir","İçecekler":"madensuyu","Temizlik ve Kişisel Bakım":"deterjan"};
 // [kod, kategori, ürün adı, miktar, 1.-4. dönem fiyatı]  -- KURGUSAL MARKALAR. Fiyatlar ön tahmin (Excel); 3-4. dönem, 1-2. dönemin tekrarı.
 const URUNLER = [
- ["A001-001","Meyve, Sebze","Elma(Starking)","kg",53.23,70,53.23,70],
- ["A002-001","Meyve, Sebze","Armut(Santa Maria)","kg",72.24,95,72.24,95],
- ["A003-001","Meyve, Sebze","Muz(Yerli)","kg",72.24,95,72.24,95],
- ["A003-002","Meyve, Sebze","Muz(İthal)","kg",72.24,95,72.24,95],
- ["A004-001","Meyve, Sebze","Portakal","kg",41.83,55,41.83,55],
- ["A005-001","Meyve, Sebze","Mandalina","kg",26.62,35,26.62,35],
- ["A006-001","Meyve, Sebze","Limon","kg",41.83,55,41.83,55],
- ["A007-001","Meyve, Sebze","Domates","kg",45.63,60,45.63,60],
- ["A008-001","Meyve, Sebze","Salatalık","kg",41.83,55,41.83,55],
- ["A009-001","Meyve, Sebze","Patates","kg",22.81,30,22.81,30],
- ["A010-001","Meyve, Sebze","Soğan","kg",19.01,25,19.01,25],
- ["A011-001","Meyve, Sebze","Havuç","kg",26.62,35,26.62,35],
- ["A012-001","Meyve, Sebze","Kabak","kg",41.83,55,41.83,55],
- ["A013-001","Meyve, Sebze","Patlıcan","kg",53.23,70,53.23,70],
- ["A014-001","Meyve, Sebze","Dolma Biber","kg",64.64,85,64.64,85],
- ["A015-001","Meyve, Sebze","Kivi","kg",83.65,110,83.65,110],
- ["A016-001","Meyve, Sebze","Kırmızı Lahana","kg",26.62,35,26.62,35],
- ["A017-001","Meyve, Sebze","Biber(Carliston)","kg",72.24,95,72.24,95],
- ["A018-001","Meyve, Sebze","Biber(Kapya)","kg",76.05,100,76.05,100],
- ["A019-001","Meyve, Sebze","Marul Göbek","adet",26.62,35,26.62,35],
- ["A020-001","Meyve, Sebze","Dereotu","adet",16.73,22,16.73,22],
- ["A021-001","Meyve, Sebze","Taze Soğan","adet",16.73,22,16.73,22],
- ["A022-001","Meyve, Sebze","Roka","adet",16.73,22,16.73,22],
- ["A023-001","Meyve, Sebze","Nane","adet",16.73,22,16.73,22],
- ["A024-001","Meyve, Sebze","Avokado","adet",41.83,55,41.83,55],
- ["A025-001","Meyve, Sebze","Maydanoz","adet",16.73,22,16.73,22],
- ["A002-002","Meyve, Sebze","Armut(Deveci)","kg",72.24,95,72.24,95],
+ ["A001-001","Meyve ve Sebze","Elma(Starking)","kg",53.23,70,53.23,70],
+ ["A002-001","Meyve ve Sebze","Armut(Santa Maria)","kg",72.24,95,72.24,95],
+ ["A003-001","Meyve ve Sebze","Muz(Yerli)","kg",72.24,95,72.24,95],
+ ["A003-002","Meyve ve Sebze","Muz(İthal)","kg",72.24,95,72.24,95],
+ ["A004-001","Meyve ve Sebze","Portakal","kg",41.83,55,41.83,55],
+ ["A005-001","Meyve ve Sebze","Mandalina","kg",26.62,35,26.62,35],
+ ["A006-001","Meyve ve Sebze","Limon","kg",41.83,55,41.83,55],
+ ["A007-001","Meyve ve Sebze","Domates","kg",45.63,60,45.63,60],
+ ["A008-001","Meyve ve Sebze","Salatalık","kg",41.83,55,41.83,55],
+ ["A009-001","Meyve ve Sebze","Patates","kg",22.81,30,22.81,30],
+ ["A010-001","Meyve ve Sebze","Soğan","kg",19.01,25,19.01,25],
+ ["A011-001","Meyve ve Sebze","Havuç","kg",26.62,35,26.62,35],
+ ["A012-001","Meyve ve Sebze","Kabak","kg",41.83,55,41.83,55],
+ ["A013-001","Meyve ve Sebze","Patlıcan","kg",53.23,70,53.23,70],
+ ["A014-001","Meyve ve Sebze","Dolma Biber","kg",64.64,85,64.64,85],
+ ["A015-001","Meyve ve Sebze","Kivi","kg",83.65,110,83.65,110],
+ ["A016-001","Meyve ve Sebze","Kırmızı Lahana","kg",26.62,35,26.62,35],
+ ["A017-001","Meyve ve Sebze","Biber(Carliston)","kg",72.24,95,72.24,95],
+ ["A018-001","Meyve ve Sebze","Biber(Kapya)","kg",76.05,100,76.05,100],
+ ["A019-001","Meyve ve Sebze","Marul Göbek","adet",26.62,35,26.62,35],
+ ["A020-001","Meyve ve Sebze","Dereotu","adet",16.73,22,16.73,22],
+ ["A021-001","Meyve ve Sebze","Taze Soğan","adet",16.73,22,16.73,22],
+ ["A022-001","Meyve ve Sebze","Roka","adet",16.73,22,16.73,22],
+ ["A023-001","Meyve ve Sebze","Nane","adet",16.73,22,16.73,22],
+ ["A024-001","Meyve ve Sebze","Avokado","adet",41.83,55,41.83,55],
+ ["A025-001","Meyve ve Sebze","Maydanoz","adet",16.73,22,16.73,22],
+ ["A002-002","Meyve ve Sebze","Armut(Deveci)","kg",72.24,95,72.24,95],
  ["B001-001","Süt ve Süt Ürünleri","Lavi Tam Yağlı Süt 1L","1 L",49.39,64.95,49.39,64.95],
  ["B001-002","Süt ve Süt Ürünleri","Mirsa Yarım Yağlı Süt 1L","1 L",49.39,64.95,49.39,64.95],
  ["B001-003","Süt ve Süt Ürünleri","Pelva %2.5 Yağlı Süt 1L","1 L",53.34,70.15,53.34,70.15],
@@ -405,12 +427,12 @@ const URUNLER = [
  ["F011-001","Atıştırmalıklar","Payidar Klasik Karışık 180 gr","180 g",109.51,144,109.51,144],
  ["F011-002","Atıştırmalıklar","Fıstıkçı Karışık Kuruyemiş 180 gr","180 g",109.51,144,109.51,144],
  ["F012-001","Atıştırmalıklar","Cevizli Bağ Yerli Ceviz İçi 150 gr","150 g",108.37,142.5,108.37,142.5],
- ["H001-001","İçecekler","Pınarbaşı İçme Suyu 500 mL","500 ml",8.37,11,8.37,11],
- ["H001-002","İçecekler","Pınarbaşı İçme Suyu 1 L","1 L",10.04,13.2,10.04,13.2],
- ["H001-003","İçecekler","Pınarbaşı İçme Suyu 1,5 L","1,5 L",12.55,16.5,12.55,16.5],
- ["H001-004","İçecekler","Pınarbaşı İçme Suyu 5 L","5 L",20.91,27.5,20.91,27.5],
- ["H001-005","İçecekler","Pınarbaşı İçme Suyu 10 L","10 L",29.28,38.5,29.28,38.5],
- ["H001-006","İçecekler","Pınarbaşı İçme Suyu 19 L","19 L",50.19,66,50.19,66],
+ ["H001-001","İçecekler","Duruvana İçme Suyu 500 mL","500 ml",8.37,11,8.37,11],
+ ["H001-002","İçecekler","Duruvana İçme Suyu 1 L","1 L",10.04,13.2,10.04,13.2],
+ ["H001-003","İçecekler","Duruvana İçme Suyu 1,5 L","1,5 L",12.55,16.5,12.55,16.5],
+ ["H001-004","İçecekler","Duruvana İçme Suyu 5 L","5 L",20.91,27.5,20.91,27.5],
+ ["H001-005","İçecekler","Duruvana İçme Suyu 10 L","10 L",29.28,38.5,29.28,38.5],
+ ["H001-006","İçecekler","Duruvana İçme Suyu 19 L","19 L",50.19,66,50.19,66],
  ["H001-007","İçecekler","Sucu İçme Suyu 500 mL","500 ml",7.6,10,7.6,10],
  ["H001-008","İçecekler","Sucu İçme Suyu 1 L","1 L",9.13,12,9.13,12],
  ["H001-009","İçecekler","Sucu İçme Suyu 1,5 L","1,5 L",11.41,15,11.41,15],
@@ -423,9 +445,9 @@ const URUNLER = [
  ["H001-016","İçecekler","Deren İçme Suyu 1,5 L","1,5 L",11.41,15,11.41,15],
  ["H001-017","İçecekler","Deren İçme Suyu 5 L","5 L",19.01,25,19.01,25],
  ["H001-018","İçecekler","Deren İçme Suyu 19 L","19 L",45.63,60,45.63,60],
- ["H001-019","İçecekler","Kuzdere İçme Suyu 500 mL","500 ml",7.6,10,7.6,10],
- ["H001-020","İçecekler","Kuzdere İçme Suyu 1,5 L","1,5 L",11.41,15,11.41,15],
- ["H001-021","İçecekler","Kuzdere İçme Suyu 5 L","5 L",19.01,25,19.01,25],
+ ["H001-019","İçecekler","Serinova İçme Suyu 500 mL","500 ml",7.6,10,7.6,10],
+ ["H001-020","İçecekler","Serinova İçme Suyu 1,5 L","1,5 L",11.41,15,11.41,15],
+ ["H001-021","İçecekler","Serinova İçme Suyu 5 L","5 L",19.01,25,19.01,25],
  ["H001-022","İçecekler","Çiğdem İçme Suyu 500 mL","500 ml",7.6,10,7.6,10],
  ["H001-023","İçecekler","Çiğdem İçme Suyu 1,5 L","1,5 L",11.41,15,11.41,15],
  ["H001-024","İçecekler","Çiğdem İçme Suyu 5 L","5 L",19.01,25,19.01,25],
@@ -558,7 +580,7 @@ const URUNLER = [
  ["I007-001","Temizlik ve Kişisel Bakım","Ferli Kağıt Havlu 6'lı","6'li paket",159.13,207,159.13,207],
  ["I007-002","Temizlik ve Kişisel Bakım","Pamira Kağıt Havlu 6'lı","6'li paket",138.38,180,138.38,180],
  ["I007-003","Temizlik ve Kişisel Bakım","Selin Kağıt Havlu 6'lı","6'li paket",138.38,180,138.38,180],
- ["I008-001","Temizlik ve Kişisel Bakım","Elvan Şampuan 450 mL","450 ml",101.14,131.57,101.14,131.57],
+ ["I008-001","Temizlik ve Kişisel Bakım","Lemira Şampuan 450 mL","450 ml",101.14,131.57,101.14,131.57],
  ["I008-002","Temizlik ve Kişisel Bakım","Panora Şampuan 450 mL","450 ml",121.37,157.88,121.37,157.88],
  ["I008-003","Temizlik ve Kişisel Bakım","Saçal Şampuan 450 mL","450 ml",126.43,164.46,126.43,164.46],
  ["I009-001","Temizlik ve Kişisel Bakım","Lunara Duş Jeli 450 mL","450 ml",89.81,116.82,89.81,116.82],
@@ -574,7 +596,7 @@ const URUNLER = [
  ["I012-002","Temizlik ve Kişisel Bakım","Dalya Sıvı El Sabunu 500 mL","500 ml",26.91,35,26.91,35],
  ["I012-003","Temizlik ve Kişisel Bakım","Pazarım Sıvı El Sabunu 500 mL","500 ml",24.75,32.2,24.75,32.2]
 ];
-const SURUM = "site-2.0-ogrenci-451urun-4donem";  // aydınlatma metni sürümü: 2026-12-v2.1-ogrenci
+const SURUM = "site-2.4-ogrenci-ebeveyn-451urun-4donem";  // aydınlatma metni sürümü: 2026-12-v5-ogrenci-ebeveyn
 const FIYAT_NOTU = "GRAPE sanal marketinde gösterilen tüm ürün fiyatları araştırma kapsamında oluşturulmuş simülasyon değerleridir. Gerçek piyasa fiyatlarını temsil etmez.";
 const BAGIMSIZLIK = "GRAPE, bağımsız bir öğrenci araştırması kapsamında geliştirilmiş sanal market simülasyonudur. Platformdaki marka adları kurgusaldır; gerçek bir marka veya şirketle bağlantısı yoktur.";
 // ===============================================
@@ -611,37 +633,52 @@ let donem = 0, sepet = {}, filtre = "tum", arama = "", t0 = 0;
 
 // ---------- karşılama ve onay ----------
 const ADIMLAR = [
-`<h1>GRAPE Market'e hoş geldin</h1>
-<p>Bu bir araştırma çalışması. ${N} dönem boyunca sanal bir markette alışveriş yapacaksın.</p>
-<p>Her dönemde sana bir bütçe verilecek. Raflarda dokuz kategoride 451 ürün var. Fiyatlar ve bütçen dönemden döneme değişecek. İstediğin ürünleri istediğin kadar seçerek kendi sepetini oluştur.</p>
-<div class="not">Yaklaşık 20 dakika sürer. Gerçek para ve ödeme yoktur; markalar kurgusaldır.</div>
+`<h1>GRAPE Market'e Hoş Geldin!</h1>
+<p>Önümüzdeki ${N} alışveriş döneminde market alışverişini sen yöneteceksin!</p>
+<p>Raflarda farklı ürünler, değişen fiyatlar ve seni bekleyen belirli bir bütçe var. İhtiyaçlarını belirle, tercihlerini yap ve kendi alışveriş sepetini oluştur.</p>
+<p>Bir dönemi tamamladığında sistem seni otomatik olarak sonraki alışveriş dönemine geçirecek. Yeni fiyatlar ve bütçeyle alışveriş deneyimin devam edecek.</p>
+<div class="not">Yaklaşık 20-25 dakika sürer. Gerçek para ve ödeme yoktur; markalar kurgusaldır.</div>
 <p class="dipnot">${BAGIMSIZLIK}</p>`,
-`<h1>Nasıl işleyecek?</h1>
-<ol><li>Sana verilen sanal bütçeyle ürünleri inceleyip sepetini oluşturursun. Bütçenin tamamını harcamak zorunda değilsin.</li>
-<li>Hangi üründen ne kadar alacağına sen karar verirsin; her gruptan almak zorunda değilsin.</li>
-<li>Sepetini onayladığında bir sonraki döneme geçersin. Ürünler aynı kalır, fiyatlar değişir.</li>
-<li>${N}. dönemden sonra tercihlerin kaydedilir.</li></ol>
-<ul><li>Doğru ya da yanlış seçim yoktur. Gerçek hayatta nasıl alışveriş yapıyorsan öyle seç.</li>
-<li>Arkadaşlarınla konuşmadan, kendi kararınla seç.</li>
-<li>Bu bir sınav değildir; katılmak ya da katılmamak notunu etkilemez.</li></ul>`,
+`<h1>Nasıl İşleyecek?</h1>
+<p>GRAPE, ${N} farklı dönemde alışveriş tercihlerini inceleyen sanal bir market simülasyonudur.</p>
+<ol><li><b>İlk Dönem.</b> Sana tanımlanan bütçeyle marketteki ürünleri inceleyecek ve alışveriş sepetini oluşturacaksın.</li>
+<li><b>Dönem Geçişi.</b> Bir alışverişini tamamladığında sistem seni otomatik olarak sonraki döneme yönlendirecek.</li>
+<li><b>Sonraki Dönemler.</b> Değişen ürün fiyatları ve yeni bütçenle alışverişini tekrar gerçekleştireceksin.</li>
+<li><b>Tamamlama.</b> ${N} dönemdeki tercihlerin araştırma kapsamında değerlendirilecek.</li></ol>
+<p><b>Önemli Bilgiler:</b></p>
+<ul><li>Simülasyonda gerçek ödeme yapılmaz.</li>
+<li>Satın alınan ürünler fiziksel olarak teslim edilmez.</li>
+<li>Sana tanımlanan bütçe sanal araştırma bütçesidir.</li>
+<li>Alışveriş tercihlerini özgürce yapabilirsin.</li></ul>`,
 `<h1>Katılım</h1>
 <p>Katılım gönüllüdür. Göndermeden önce istediğin an bırakabilirsin; o zaman hiçbir veri kaydedilmez.</p>
 <p><b>Gönüllü katılım formunu imzaladın mı? 18 yaşından küçüksen velinin onam formu da imzalandı mı?</b></p>
 <label class="secim"><input type="radio" name="yas" value="1"> Evet, formlar imzalandı</label>
 <label class="secim"><input type="radio" name="yas" value="0"> Hayır ya da emin değilim</label>`,
 `<h1>Aydınlatma metni</h1>
-<p class="dipnot" style="margin:0 0 12px">GRAPE Market Aydınlatma Metni (sürüm: 2026-12-v2.1-ogrenci)</p>
+<p class="dipnot" style="margin:0 0 12px">GRAPE Market Aydınlatma Metni (sürüm: 2026-12-v5-ogrenci-ebeveyn)</p>
 <div class="kvkk">
-<p><b>1. Veri sorumlusu.</b> GRAPE Market araştırma ekibi: Esma Karagül ve Eren Kemiksizoğlu. Proje danışmanı: <span class="uyari">[ad soyad]</span>. İletişim: <span class="uyari">[ekip e-posta adresi]</span>, <span class="uyari">[yazışma adresi]</span>.</p>
-<p><b>2. Amaç.</b> TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması kapsamında, farklı fiyatlarda yapılan sanal alışveriş tercihlerini bilimsel amaçla incelemek. Çalışma Millî Eğitim Bakanlığı araştırma uygulama izniyle yapılır. Gerçek satış ve ödeme yoktur.</p>
-<p><b>3. Hangi veriler, nasıl?</b></p>
-<ul><li><b>Sitede:</b> rastgele bir oturum kodu, seçtiğin ürünler ve adetleri, gördüğün fiyatlar, bütçe, her dönemde geçen süre. Adın, okul numaran, sınıfın, telefonun, e-postan, yaşın veya cinsiyetin sorulmaz; tarih ve saat kaydedilmez. Bu veriler kimliğinle ilişkilendirilmeyecek biçimde anonim toplanır.</li>
-<li><b>Otomatik olarak:</b> siteyi ve kayıt hizmetini sunan şirketlerin sunucuları bağlantı bilgisi (ör. IP adresi) görebilir. Hukuki sebep: sitenin çalışması ve güvenliği için meşru menfaat (KVKK m.5/2-f). Ekip IP adresini kaydetmez.</li>
-<li><b>Kâğıt üzerinde:</b> senin ve 18 yaşından küçüksen velinin ad soyadı, tarih ve imzası, yüz yüze imzalanan formlarla. Hukuki sebep: gönüllü katılımın belgelenmesi için meşru menfaat (KVKK m.5/2-f). Formlar sitedeki yanıtlarınla eşleştirilmez.</li></ul>
-<p><b>4. Aktarım.</b> Yanıtlar Google Apps Script ile Google E-Tablolar'a kaydedilir; site <span class="uyari">[GitHub Pages]</span> üzerinde barındırılır. Bu şirketlerin sunucuları yurt dışında bulunabilir. Kâğıt formlar internete yüklenmez; yalnızca istenirse TÜBİTAK'a, yarışma jürisine veya izin veren makamlara gösterilir. Raporda yalnızca toplu, anonim sonuçlar yer alır.</p>
-<p><b>5. Saklama.</b> Kâğıt formlar 31 Aralık 2027'ye kadar kilitli bir yerde saklanır, sonra imha edilir. Anonim araştırma verileri bilimsel amaçla saklanabilir.</p>
-<p><b>6. Hakların (KVKK m.11).</b> Verinin işlenip işlenmediğini öğrenme ve bilgi isteme; amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme; aktarıldığı kişileri bilme; düzeltilmesini, silinmesini veya yok edilmesini ve bunların aktarılan kişilere bildirilmesini isteme; yalnızca otomatik analizle aleyhine çıkan sonuca itiraz etme; kanuna aykırı işlemeden doğan zararın giderilmesini isteme hakların vardır. 18 yaşından küçüksen bu hakları velin de kullanabilir. Başvurunu yukarıdaki adrese yazılı olarak veya e-postayla iletebilirsin; en geç 30 gün içinde yanıtlanır. Başvuru reddedilir, yanıt yetersiz olur ya da süresinde verilmezse Kişisel Verileri Koruma Kurulu'na şikâyette bulunulabilir (m.14).</p>
-<p><b>Gönderdikten sonra:</b> yanıtlar anonim olduğu için hangisinin sana ait olduğu bulunamaz; bu nedenle gönderilen yanıtlar silinemez.</p>
+<p><b>1. Veri sorumlusu ve iletişim</b></p>
+<p>Veri sorumlusu ve proje danışmanı: Alper Örnek<br>Araştırmacılar: Esma Karagül, Eren Kemiksizoğlu<br>E-posta: erenkem54@hotmail.com, esmakaragul74@gmail.com<br>Yazışma adresi: Sakarya Erol Olçok Anadolu Lisesi, İstiklal Mah. Prof. Dr. Necmettin Erbakan Bulvarı No: 23, Serdivan / Sakarya</p>
+<p><b>2. Araştırmanın amacı</b></p>
+<p>Bu araştırma, TÜBİTAK 2204-A Lise Öğrencileri Araştırma Projeleri Yarışması için yürütülmektedir. Amaç, farklı fiyat ve bütçe koşullarında yapılan sanal alışveriş tercihlerini matematiksel ve ekonomik yöntemlerle incelemektir. Dört dönemlik sanal market alışverişi yaparsın. Gerçek satış, ödeme veya teslimat yoktur.</p>
+<p><b>3. Toplanan veriler ve toplama yöntemi</b></p>
+<p>İnternet sitesi aracılığıyla elektronik ortamda: rastgele oluşturulan oturum numarası, seçtiğin ürünler ve adetleri, gösterilen fiyatlar, sana atanan bütçe, harcaman, ürünlerin ekrandaki sırası, her dönemde geçen süre ve öğrenci ile bir ebeveynine verilen isimsiz aile kodu (yalnızca iki yanıtı eşleştirmek için).</p>
+<p>Site ad, soyad, okul numarası, sınıf, yaş, cinsiyet, telefon veya e-posta adresi sormaz. Oturum numarasını kimliğinle eşleştiren bir liste tutulmaz.</p>
+<p>Kâğıt ortamında: öğrenci gönüllü katılım formu, ebeveyn gönüllü katılım formu ve 18 yaşından küçükler için veli onam formu (ad, soyad, imza, tarih; veli onam formunda ayrıca öğrencinin sınıfı ve okul numarası). Formlar alışveriş verilerinden ayrı saklanır; oturum numarası veya aile koduyla ilişkilendirilmez.</p>
+<p><b>4. İşleme amaçları ve hukuki sebepler</b></p>
+<ul><li>Alışveriş verileri araştırma analizinde kullanılır. Hukuki sebep: 6698 sayılı Kanun m.5/2(f), temel hak ve özgürlüklerine zarar vermemek kaydıyla veri sorumlusunun meşru menfaati (bilimsel araştırmanın yürütülmesi).</li>
+<li>Formlardaki veriler katılım iznini belgelemek için kullanılır. Hukuki sebep: m.5/2(e), bir hakkın tesisi, kullanılması veya korunması için zorunlu olması.</li></ul>
+<p><b>5. Aktarım</b></p>
+<p>Site GitHub Pages üzerinde yayımlanır. Yanıtlar Google Apps Script aracılığıyla Google E-Tablolar'a kaydedilir. Bu hizmet sağlayıcılar IP adresi ve bağlantı kaydı gibi teknik verileri kendi altyapılarında işleyebilir; sunucuları yurt dışında olabilir. Araştırma ekibi IP adresi kaydetmez.</p>
+<p>Sonuçlar TÜBİTAK değerlendirmesinde ve raporlarda yalnızca kimlikle ilişkilendirilmeyen biçimde sunulur.</p>
+<p><b>6. Saklama süresi ve güvenlik</b></p>
+<p>Formlar ve elektronik veriler araştırmanın tamamlanmasından itibaren 2 yıl saklanır, süre sonunda silinir, yok edilir veya anonim hale getirilir. Erişim araştırma ekibi ve danışmanla sınırlıdır.</p>
+<p><b>7. Hakların</b></p>
+<p>Kanun'un 11. maddesine göre kişisel verinin işlenip işlenmediğini öğrenme, bilgi isteme, amacını ve amaca uygun kullanılıp kullanılmadığını öğrenme, yurt içinde veya yurt dışında aktarıldığı üçüncü kişileri bilme, düzeltilmesini, silinmesini veya yok edilmesini isteme, bu işlemlerin aktarılan kişilere bildirilmesini isteme, yalnızca otomatik analiz sonucu aleyhine çıkan sonuca itiraz etme ve kanuna aykırı işleme nedeniyle uğradığın zararın giderilmesini isteme haklarına sahipsin. Başvurunu yukarıdaki e-posta veya yazışma adresine iletebilirsin.</p>
+<p>Alışveriş yanıtları kimliğinle eşleştirilmediği için sana ait yanıtı sonradan bulmak mümkün olmayabilir.</p>
+<p><b>8. Gönüllülük</b></p>
+<p>Katılım gönüllüdür. Katılmamak ders notunu etkilemez. İstediğin an bırakabilirsin; yanıtlarını göndermeden sayfadan çıkarsan verilerin ekibe ulaşmaz.</p>
 </div>`,
 `<h1>Son adım</h1>
 <p>Başlamadan önce aşağıdakileri işaretle.</p>
@@ -688,9 +725,11 @@ function market(){
   scrollTo(0,0);
   $("#ara").oninput = e => { arama = e.target.value.toLocaleLowerCase("tr"); raf(); };
   app.querySelector(".menu").onclick = e => { const b = e.target.closest("[data-f]"); if (!b) return;
-    filtre = b.dataset.f; app.querySelectorAll(".menu button").forEach(x => x.setAttribute("aria-pressed", x===b)); raf(); };
+    filtre = b.dataset.f; app.querySelectorAll(".menu button").forEach(x => x.setAttribute("aria-pressed", x===b)); raf();
+    const m = app.querySelector("main"); if (m.getBoundingClientRect().top < 0) m.scrollIntoView(); };
   app.onclick = e => {
     const b = e.target.closest("[data-k]"); if (b){ degis(b.dataset.k, +b.dataset.d); return; }
+    const k = e.target.closest(".urun"); if (k && !e.target.closest(".adet,.btn")){ bilgiAc(urun(k.dataset.u)); return; }
     if (e.target.closest("#sepetAc")) { $("#sepet").classList.add("acik"); const p=document.createElement("div"); p.className="perde"; p.onclick=kapat; document.body.append(p); }
     if (e.target.closest("#kapat")) kapat();
     if (e.target.closest("#bosalt") && toplam() && confirm("Sepetteki tüm ürünler çıkarılsın mı?")) { sepet = {}; ciz(); }
@@ -705,13 +744,182 @@ function degis(k,d){
   ciz();
 }
 function ciz(){ raf(); sepetCiz(); }
+// Ürün görselleri: grup (ya da ürün) kodu -> img/tip/*.jpg. Aynı gruptaki tüm markalar aynı görseli kullanır.
+const GORSEL = {"A020":"dr","A023":"nn","C014":"km","C016":"kf","H013":"sk","I004":"bt","C018":"48","G006":"93","G008":"pz","A005":"09","A012":"64","A015":"71","A016":"11","A021":"18","A022":"75","B010":"19","B011":"73","B012":"76","C015":"82","G009":"23","H012":"26","I011":"36","A001":"00","A002":"01","A003":"02","A004":"03","A006":"17","A007":"04","A008":"05","A009":"06","A010":"07","A011":"08","A013":"13","A014":"14","A017":"14","A018":"15","A019":"10","A024":"16","A025":"12","B001":"20","B002":"21","B003":"22","B004":"24","B005":"24","B006":"25","B007":"28","B008":"29","B009":"27","B013":"21","B014":"21","C001":"40","C002":"41","C003":"42","C004":"41","C005":"41","C006":"43","C007":"45","C008":"46","C009":"46","C010":"50","C011":"47","C012":"49","C013":"50","C017":"44","D001":"51","D002":"52","D003":"53","D004":"54","D005":"55","D006":"57","D007":"56","D008":"58","E001":"60","E002":"61","E003":"61","E004":"61","E005":"61","E006":"63","E007":"65","E008":"65","E009":"66","E010":"63","E011":"62","E012":"67","E013":"67","E014":"74","E015":"74","F001":"68","F002":"69","F003":"79","F004":"78","F005":"70","F006":"72","F007":"77","F008":"68","F009":"74","F010":"59","F011":"59","F012":"59","G001":"30","G002":"32","G003":"31","G004":"30","G005":"30","G007":"33","G010":"39","G011":"38","G012":"38","G013":"38","G014":"38","G015":"38","G016":"37","G017":"34","G018":"35","H001":"80","H001-003":"81","H001-004":"81","H001-005":"81","H001-006":"81","H001-009":"81","H001-010":"81","H001-011":"81","H001-012":"81","H001-016":"81","H001-017":"81","H001-018":"81","H001-020":"81","H001-021":"81","H001-023":"81","H001-024":"81","H001-025":"81","H002":"ms","H003":"83","H004":"86","H004-001":"87","H004-005":"87","H004-009":"87","H004-013":"87","H004-017":"87","H005":"84","H005-001":"88","H005-005":"88","H006":"84","H006-001":"88","H006-005":"88","H007":"80","H007-002":"88","H007-004":"88","H008":"85","H009":"85","H010":"84","H011":"89","I001":"90","I002":"91","I003":"92","I005":"94","I006":"95","I007":"96","I008":"97","I009":"98","I010":"99","I012":"98"};
+function foto(u){
+  const g = GORSEL[u[0]] || GORSEL[u[0].slice(0,4)];
+  const marka = u[0][0]==="A" ? "" : (u[2].match(/^(Tekno Fırın|Cevizli Bağ|Başak Birlik|\S+)/)||[""])[0];
+  return `<div class="foto">${g ? `<img src="img/tip/${g}.jpg" alt="" loading="lazy">` : ""}${marka ? `<b>${esc(marka)}</b>` : ""}</div>`;
+}
+// Ürün bilgi kartı. Tipik (simülasyon) değerler; aynı türdeki tüm markalar aynı değeri alır.
+// kod: [içerik, [kcal,yağ,doymuş,karbonhidrat,şeker,lif,protein,tuz] | null, saklama]
+const BILGI = {
+"A001":["Taze elma",[52.0,0.2,0.0,14.0,10.0,2.4,0.3,0.0],"m"],
+"A002":["Taze armut",[57.0,0.1,0.0,15.0,10.0,3.1,0.4,0.0],"m"],
+"A003":["Taze muz",[89.0,0.3,0.1,23.0,12.0,2.6,1.1,0.0],"o"],
+"A004":["Taze portakal",[47.0,0.1,0.0,12.0,9.0,2.4,0.9,0.0],"m"],
+"A005":["Taze mandalina",[53.0,0.3,0.0,13.0,11.0,1.8,0.8,0.0],"m"],
+"A006":["Taze limon",[29.0,0.3,0.0,9.0,2.5,2.8,1.1,0.0],"m"],
+"A007":["Taze domates",[18.0,0.2,0.0,3.9,2.6,1.2,0.9,0.0],"m"],
+"A008":["Taze salatalık",[15.0,0.1,0.0,3.6,1.7,0.5,0.7,0.0],"m"],
+"A009":["Taze patates",[77.0,0.1,0.0,17.0,0.8,2.2,2.0,0.0],"o"],
+"A010":["Kuru soğan",[40.0,0.1,0.0,9.3,4.2,1.7,1.1,0.0],"o"],
+"A011":["Taze havuç",[41.0,0.2,0.0,10.0,4.7,2.8,0.9,0.2],"m"],
+"A012":["Taze kabak",[17.0,0.3,0.1,3.1,2.5,1.0,1.2,0.0],"m"],
+"A013":["Taze patlıcan",[25.0,0.2,0.0,6.0,3.5,3.0,1.0,0.0],"m"],
+"A014":["Taze dolma biber",[20.0,0.2,0.0,4.6,2.4,1.7,0.9,0.0],"m"],
+"A015":["Taze kivi",[61.0,0.5,0.0,15.0,9.0,3.0,1.1,0.0],"m"],
+"A016":["Taze kırmızı lahana",[31.0,0.2,0.0,7.0,3.8,2.1,1.4,0.1],"m"],
+"A017":["Taze çarliston biber",[20.0,0.2,0.0,4.6,2.4,1.7,0.9,0.0],"m"],
+"A018":["Taze kapya biber",[31.0,0.3,0.0,6.0,4.2,2.1,1.0,0.0],"m"],
+"A019":["Taze göbek marul",[15.0,0.2,0.0,2.9,0.8,1.3,1.4,0.1],"m"],
+"A020":["Taze dereotu",[43.0,1.1,0.1,7.0,0.0,2.1,3.5,0.2],"m"],
+"A021":["Taze yeşil soğan",[32.0,0.2,0.0,7.0,2.3,2.6,1.8,0.0],"m"],
+"A022":["Taze roka",[25.0,0.7,0.1,3.7,2.0,1.6,2.6,0.1],"m"],
+"A023":["Taze nane",[44.0,0.7,0.2,8.0,0.0,6.8,3.3,0.1],"m"],
+"A024":["Taze avokado",[160.0,15.0,2.1,9.0,0.7,6.7,2.0,0.0],"o"],
+"A025":["Taze maydanoz",[36.0,0.8,0.1,6.0,0.9,3.3,3.0,0.1],"m"],
+"B001":["Pastörize/UHT inek sütü",[61.0,3.3,2.1,4.7,4.7,0.0,3.2,0.1],"s"],
+"B002":["Su, badem (%2,5), kalsiyum, deniz tuzu",[24.0,1.1,0.1,3.0,2.4,0.4,0.5,0.1],"s"],
+"B003":["Pastörize inek sütü, yoğurt kültürü",[63.0,3.5,2.3,4.7,4.7,0.0,3.5,0.1],"s"],
+"B004":["Quark peyniri, süt, kültür",[98.0,4.0,2.6,4.0,4.0,0.0,11.0,0.1],"s"],
+"B005":["Pastörize süt, probiyotik yoğurt kültürü",[62.0,3.3,2.1,4.7,4.7,0.0,3.4,0.1],"s"],
+"B006":["Pastörize inek sütü, peynir kültürü, maya, tuz",[264.0,21.0,13.0,4.0,4.0,0.0,14.0,2.8],"s"],
+"B007":["Pastörize süt, krema, kültür, tuz",[230.0,22.0,14.0,4.0,4.0,0.0,6.0,0.8],"s"],
+"B008":["Peynir altı suyu, süt, tuz",[160.0,10.0,6.5,4.0,4.0,0.0,13.0,0.8],"s"],
+"B009":["Pastörize inek sütü, tuz, maya",[280.0,20.0,13.0,2.0,1.0,0.0,22.0,1.2],"s"],
+"B010":["Pastörize inek sütü, tuz, maya, kültür",[360.0,28.0,18.0,2.0,0.5,0.0,25.0,1.8],"s"],
+"B011":["Pastörize inek sütü kreması",[745.0,82.0,52.0,0.6,0.6,0.0,0.7,0.0],"s"],
+"B012":["Süt kreması, stabilizör (karragenan)",[195.0,18.0,11.0,4.0,4.0,0.0,3.0,0.1],"s"],
+"B013":["Yoğurt, su, tuz",[36.0,1.8,1.2,2.8,2.8,0.0,1.9,0.6],"s"],
+"B014":["Pastörize süt, kefir kültürü",[55.0,3.0,1.9,4.0,4.0,0.0,3.2,0.1],"s"],
+"G001":["Piliç baget (çiğ)",[161.0,9.0,2.5,0.0,0.0,0.0,19.0,0.2],"s"],
+"G002":["Piliç göğüs eti (çiğ)",[110.0,1.5,0.4,0.0,0.0,0.0,23.0,0.2],"s"],
+"G003":["Piliç kanat (çiğ)",[203.0,14.0,4.0,0.0,0.0,0.0,18.0,0.2],"s"],
+"G004":["Piliç but (çiğ)",[177.0,11.0,3.0,0.0,0.0,0.0,18.0,0.2],"s"],
+"G005":["Piliç incik (çiğ)",[160.0,9.0,2.5,0.0,0.0,0.0,19.0,0.2],"s"],
+"G006":["Piliç but eti (çiğ, sarma)",[175.0,11.0,3.0,0.0,0.0,0.0,18.0,0.3],"s"],
+"G007":["Bütün piliç (çiğ)",[190.0,13.0,3.7,0.0,0.0,0.0,18.0,0.2],"s"],
+"G008":["Piliç pirzola (çiğ)",[177.0,11.0,3.0,0.0,0.0,0.0,18.0,0.2],"s"],
+"G009":["Hindi but (çiğ)",[144.0,6.7,2.0,0.0,0.0,0.0,20.0,0.2],"s"],
+"G010":["Dana eti, dana yağı, tuz, baharat, sarımsak, antioksidan (askorbik asit), koruyucu (sodyum nitrit)",[420.0,37.0,15.0,2.0,0.5,0.0,19.0,3.2],"s"],
+"G011":["Dana eti, çemen, sarımsak, tuz, koruyucu (sodyum nitrit)",[250.0,12.0,5.0,4.0,0.0,1.0,32.0,5.0],"s"],
+"G012":["Et, yağ, su, nişasta, tuz, baharat, koruyucu (sodyum nitrit)",[270.0,22.0,8.0,3.0,1.0,0.0,14.0,2.3],"s"],
+"G013":["Hindi eti, su, tuz, baharat, koruyucu (sodyum nitrit)",[110.0,3.0,1.0,2.0,1.0,0.0,19.0,2.4],"s"],
+"G014":["Dana eti, dana yağı, tuz, baharat, koruyucu (sodyum nitrit)",[400.0,35.0,14.0,2.0,0.5,0.0,19.0,3.0],"s"],
+"G015":["Dana eti, dana yağı, su, nişasta, tuz, baharat, koruyucu (sodyum nitrit)",[290.0,25.0,10.0,3.0,1.0,0.0,13.0,2.3],"s"],
+"G016":["Et, su, yağ, nişasta, tuz, baharat, koruyucu (sodyum nitrit)",[260.0,22.0,8.0,4.0,1.0,0.0,12.0,2.2],"s"],
+"G017":["Dana kıyma (çiğ)",[230.0,17.0,7.0,0.0,0.0,0.0,18.0,0.2],"s"],
+"G018":["Dana kuşbaşı (çiğ)",[175.0,9.0,3.8,0.0,0.0,0.0,22.0,0.2],"s"],
+"C001":["Durum buğdayı irmiği",[358.0,1.5,0.3,72.0,3.0,3.0,12.5,0.0],"k"],
+"C002":["Durum buğdayı irmiği",[358.0,1.5,0.3,72.0,3.0,3.0,12.5,0.0],"k"],
+"C003":["Durum buğdayı irmiği",[358.0,1.5,0.3,72.0,3.0,3.0,12.5,0.0],"k"],
+"C004":["Durum buğdayı irmiği",[358.0,1.5,0.3,72.0,3.0,3.0,12.5,0.0],"k"],
+"C005":["Durum buğdayı irmiği",[358.0,1.5,0.3,72.0,3.0,3.0,12.5,0.0],"k"],
+"C006":["Baldo pirinç",[354.0,0.6,0.2,79.0,0.2,1.3,7.0,0.0],"k"],
+"C007":["Osmancık pirinç",[354.0,0.6,0.2,79.0,0.2,1.3,7.0,0.0],"k"],
+"C008":["Pilavlık buğday bulguru",[342.0,1.3,0.2,69.0,0.4,12.0,12.0,0.0],"k"],
+"C009":["Köftelik buğday bulguru",[342.0,1.3,0.2,69.0,0.4,12.0,12.0,0.0],"k"],
+"C010":["Buğday unu",[350.0,1.2,0.2,73.0,0.4,3.0,11.0,0.0],"k"],
+"C011":["Rafine ayçiçek yağı",[900.0,100.0,11.0,0.0,0.0,0.0,0.0,0.0],"k"],
+"C012":["Natürel sızma zeytinyağı",[900.0,100.0,14.0,0.0,0.0,0.0,0.0,0.0],"k"],
+"C013":["Pancar şekeri",[400.0,0.0,0.0,100.0,100.0,0.0,0.0,0.0],"k"],
+"C014":["Kırmızı mercimek",[352.0,1.1,0.2,60.0,2.0,11.0,24.0,0.0],"k"],
+"C015":["Nohut",[364.0,6.0,0.6,61.0,11.0,17.0,19.0,0.0],"k"],
+"C016":["Kuru fasulye",[333.0,0.8,0.1,60.0,2.0,15.0,23.0,0.0],"k"],
+"C017":["Buğday irmiği",[360.0,1.1,0.2,73.0,0.4,4.0,12.0,0.0],"k"],
+"C018":["Domates, tuz",[90.0,0.5,0.1,18.0,12.0,4.0,4.0,2.5],"a"],
+"D001":["Doğal çiçek balı",[304.0,0.0,0.0,82.0,82.0,0.2,0.3,0.0],"k"],
+"D002":["Meyve, şeker, limon tuzu, pektin",[250.0,0.1,0.0,61.0,58.0,1.0,0.4,0.0],"a"],
+"D003":["Şeker, bitkisel yağ, fındık (%13), kakao, süt tozu, emülgatör (soya lesitini)",[540.0,31.0,10.0,57.0,55.0,3.0,6.0,0.1],"k"],
+"D004":["Susam",[595.0,54.0,8.0,21.0,0.5,9.0,17.0,0.1],"k"],
+"D005":["Meyve pekmezi (%100)",[290.0,0.1,0.0,70.0,60.0,0.5,1.0,0.1],"k"],
+"D006":["Siyah zeytin, tuz, su",[200.0,19.0,2.5,5.0,0.0,3.0,1.5,3.5],"a"],
+"D007":["Yeşil zeytin, tuz, su, limon tuzu",[145.0,15.0,2.0,4.0,0.5,3.0,1.0,3.9],"a"],
+"D008":["Tahin, şeker, çöven ekstresi",[520.0,30.0,5.0,50.0,45.0,4.0,12.0,0.2],"k"],
+"E001":["Buğday unu, su, maya, şeker, tuz, bitkisel yağ",[265.0,3.5,0.7,49.0,5.0,2.7,9.0,1.1],"e"],
+"E002":["Tam buğday unu, su, maya, tuz",[240.0,3.0,0.6,42.0,4.0,7.0,11.0,1.0],"e"],
+"E003":["Buğday unu, buğday kepeği, su, maya, tuz",[235.0,2.5,0.5,43.0,3.0,8.0,10.0,1.0],"e"],
+"E004":["Buğday unu, çavdar unu, su, maya, tuz",[240.0,2.0,0.4,45.0,3.0,6.0,8.0,1.1],"e"],
+"E005":["Buğday unu, tahıl ve tohum karışımı, su, maya, tuz",[260.0,5.0,0.8,43.0,4.0,6.0,11.0,1.0],"e"],
+"E006":["Buğday unu, su, şeker, maya, bitkisel yağ, tuz",[290.0,5.0,1.0,51.0,7.0,2.5,9.0,1.0],"e"],
+"E007":["Buğday unu, su, bitkisel yağ, tuz, maya",[295.0,6.0,1.2,51.0,2.0,2.5,9.0,1.2],"e"],
+"E008":["Buğday unu, su, tuz",[290.0,1.5,0.3,59.0,1.0,2.5,9.0,1.2],"s"],
+"E009":["Buğday unu, su, susam, pekmez, maya, tuz",[350.0,9.0,1.3,57.0,4.0,4.0,10.0,1.4],"e"],
+"E010":["Buğday unu, su, bitkisel yağ, maya, şeker, tuz",[340.0,13.0,6.0,48.0,6.0,2.0,8.0,0.9],"e"],
+"E011":["Buğday unu, su, maya, tuz",[270.0,1.5,0.3,55.0,3.0,2.5,9.0,1.3],"e"],
+"E012":["Buğday unu, maya, şeker, bitkisel yağ, tuz",[395.0,6.0,1.5,72.0,6.0,4.0,12.0,1.4],"k"],
+"E013":["Buğday unu, su, maya, tuz",[385.0,4.0,0.8,73.0,3.0,5.0,12.0,1.5],"k"],
+"E014":["Buğday unu, bitkisel yağ, maya, tuz",[410.0,9.0,2.0,70.0,3.0,4.0,12.0,2.0],"k"],
+"E015":["Buğday unu, şeker, bitkisel yağ, maya, tuz",[400.0,7.0,2.0,73.0,8.0,3.5,11.0,1.3],"k"],
+"F001":["Buğday unu, şeker, bitkisel yağ, kakao, süt tozu, emülgatör (soya lesitini)",[520.0,27.0,15.0,62.0,38.0,2.5,6.0,0.3],"k"],
+"F002":["Şeker, kakao yağı, süt tozu, kakao kitlesi, emülgatör (soya lesitini), vanilin",[545.0,32.0,20.0,56.0,52.0,2.5,7.0,0.2],"k"],
+"F003":["Buğday unu, şeker, bitkisel yağ, tuz, kabartıcılar",[470.0,19.0,9.0,68.0,24.0,3.0,7.0,0.7],"k"],
+"F004":["Buğday unu, bitkisel yağ, tuz, maya, baharat",[480.0,21.0,9.0,62.0,5.0,3.0,9.0,2.0],"k"],
+"F005":["Patates, bitkisel yağ, tuz",[540.0,34.0,4.0,51.0,0.5,4.0,6.0,1.3],"k"],
+"F006":["Mısır, bitkisel yağ, baharat karışımı, tuz",[500.0,25.0,3.0,62.0,2.0,4.0,7.0,1.3],"k"],
+"F007":["Şeker, buğday unu, yumurta, bitkisel yağ, kakao, süt tozu",[450.0,21.0,10.0,59.0,38.0,2.5,5.0,0.4],"k"],
+"F008":["Buğday unu, şeker, bitkisel yağ, fındık, süt tozu",[520.0,28.0,14.0,60.0,36.0,2.0,7.0,0.3],"k"],
+"F009":["Buğday unu, bitkisel yağ, şeker, tuz, maya",[450.0,16.0,7.0,67.0,8.0,3.0,9.0,1.8],"k"],
+"F010":["Kaju, tuz",[580.0,46.0,8.0,30.0,6.0,3.0,18.0,0.8],"k"],
+"F011":["Fındık, fıstık, leblebi, badem, tuz",[560.0,45.0,6.0,22.0,5.0,8.0,19.0,0.9],"k"],
+"F012":["Ceviz içi",[654.0,65.0,6.0,14.0,2.6,6.7,15.0,0.0],"k"],
+"H001":["Doğal kaynak suyu",[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0],"i"],
+"H002":["Doğal maden suyu (doğal karbondioksitli)",[0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.2],"i"],
+"H003":["Maden suyu, meyve suyu, şeker, aroma",[28.0,0.0,0.0,7.0,6.8,0.0,0.0,0.1],"i"],
+"H004":["Su, şeker, karbondioksit, renklendirici (karamel), fosforik asit, aroma, kafein",[42.0,0.0,0.0,10.6,10.6,0.0,0.0,0.0],"i"],
+"H005":["Su, şeker, portakal suyu (%3), karbondioksit, sitrik asit, aroma, koruyucu",[44.0,0.0,0.0,11.0,10.8,0.0,0.0,0.0],"i"],
+"H006":["Su, şeker, limon suyu (%3), karbondioksit, sitrik asit, aroma, koruyucu",[40.0,0.0,0.0,10.0,9.8,0.0,0.0,0.0],"i"],
+"H007":["Su, şeker, karbondioksit, sitrik asit, aroma",[38.0,0.0,0.0,9.5,9.5,0.0,0.0,0.0],"i"],
+"H008":["Su, meyve suyu konsantresi (%100 meyve)",[45.0,0.1,0.0,10.5,9.5,0.3,0.4,0.0],"i"],
+"H009":["Su, meyve püresi (%40), şeker, sitrik asit",[52.0,0.0,0.0,13.0,12.5,0.3,0.2,0.0],"i"],
+"H010":["Su, şeker, limon suyu",[38.0,0.0,0.0,9.5,9.0,0.0,0.0,0.0],"i"],
+"H011":["Su, şeker, siyah çay ekstresi, sitrik asit, aroma",[30.0,0.0,0.0,7.4,7.3,0.0,0.0,0.0],"i"],
+"H012":["Su, mor havuç, şalgam, tuz, bulgur unu (fermente)",[8.0,0.0,0.0,1.5,0.5,0.3,0.4,1.4],"i"],
+"H013":["Süt, kahve, şeker, stabilizör",[68.0,1.8,1.2,10.0,9.5,0.0,2.8,0.1],"s"],
+"I001":["%5-15 anyonik yüzey aktif madde, <%5 noniyonik yüzey aktif madde, enzim, parfüm",null,"c"],
+"I002":["%5-15 katyonik yüzey aktif madde, parfüm, koruyucu",null,"c"],
+"I003":["%5-15 anyonik yüzey aktif madde, <%5 amfoterik yüzey aktif madde, parfüm, koruyucu",null,"c"],
+"I004":["Sodyum karbonat, sodyum sitrat, oksijen bazlı ağartıcı, enzim, noniyonik yüzey aktif madde",null,"c"],
+"I005":["<%5 sodyum hipoklorit, su",null,"c"],
+"I006":["%100 selüloz, 16 rulo",null,"p"],
+"I007":["%100 selüloz, 6 rulo",null,"p"],
+"I008":["Su, sodyum lauret sülfat, kokamidopropil betain, gliserin, parfüm, koruyucu",null,"z"],
+"I009":["Su, sodyum lauret sülfat, kokamidopropil betain, tuz, parfüm, koruyucu",null,"z"],
+"I010":["Sorbitol, su, silika, sodyum florür (1450 ppm), aroma",null,"z"],
+"I011":["Alkol, su, parfüm, alüminyum klorohidrat",null,"z"],
+"I012":["Su, sodyum lauret sülfat, gliserin, parfüm, koruyucu",null,"z"]
+};
+const BILGI_FARK = [["B001","Yarım Yağlı|%2",null,[46.0,1.5,1.0,4.8,4.8,0.0,3.2,0.1]],["B001","Yağsız",null,[35.0,0.1,0.1,5.0,5.0,0.0,3.4,0.1]],["B001","Laktozsuz","Laktozu parçalanmış yarım yağlı inek sütü, laktaz enzimi",[46.0,1.5,1.0,4.8,4.8,0.0,3.2,0.1]],["B006","Yarım Yağlı",null,[185.0,12.0,8.0,4.0,4.0,0.0,16.0,2.5]],["B012","Vegan","Su, bitkisel yağ, stabilizör, emülgatör",[200.0,20.0,17.0,4.0,1.0,0.5,0.5,0.1]],["H004","Zero|Şekersiz|Light","Su, karbondioksit, renklendirici (karamel), fosforik asit, tatlandırıcı (aspartam, asesülfam K), aroma, kafein",[0.4,0.0,0.0,0.0,0.0,0.0,0.0,0.0]],["H010","Şekersiz","Su, limon suyu, tatlandırıcı (sukraloz)",[6.0,0.0,0.0,1.5,0.5,0.0,0.0,0.0]]];
+const SAKLAMA = {m:"Buzdolabında saklayın, tüketmeden önce yıkayın.",o:"Serin ve güneş almayan yerde saklayın.",s:"0-4 °C'de buzdolabında saklayın.",k:"Serin ve kuru yerde saklayın.",a:"Serin yerde saklayın; açtıktan sonra buzdolabında tutun.",e:"Serin ve kuru yerde, ambalajı kapalı saklayın.",i:"Güneş almayan serin yerde saklayın.",c:"Çocukların erişemeyeceği yerde saklayın. Gözle temasından kaçının.",p:"Kuru yerde saklayın.",z:"Oda sıcaklığında saklayın. Yutmayın."};
+function bilgiAc(u){
+  const g = u[0].slice(0,4);
+  let [icerik, d, s] = BILGI[u[0]] || BILGI[g];
+  const f = BILGI_FARK.find(x => x[0]===g && new RegExp(x[1]).test(u[2]));
+  if (f){ icerik = f[2] || icerik; d = f[3]; }
+  const say = n => n.toLocaleString("tr-TR");
+  const bolum = (b,m) => `<h3>${b}</h3><p>${m}</p>`;
+  const tablo = d ? `<h3>Besin değerleri (100 g / 100 ml)</h3><table>${[["Enerji (kJ/kcal)",`${Math.round(d[0]*4.184)}/${Math.round(d[0])}`],["Yağ (g)",say(d[1])],["Doymuş yağ (g)",say(d[2])],["Karbonhidrat (g)",say(d[3])],["Şekerler (g)",say(d[4])],["Lif (g)",say(d[5])],["Protein (g)",say(d[6])],["Tuz (g)",say(d[7])]].map(([a,b])=>`<tr><th>${a}</th><td>${b}</td></tr>`).join("")}</table>` : "";
+  const ithal = u[2].includes("İthal");
+  const p = document.createElement("dialog");
+  p.className = "bilgi";
+  p.innerHTML = `<form method="dialog"><button aria-label="Kapat">✕</button></form><h2>${esc(ad(u))}</h2>
+    ${bolum("Ürün içeriği", esc(icerik))}${tablo}
+    ${bolum("Menşei", ithal ? "İthal" : "Yerli")}${ithal ? "" : bolum("Kaynak ülke","Türkiye")}
+    ${bolum("Saklama koşulu", SAKLAMA[s])}${bolum("Ürün kodu", u[0])}
+    <p class="dipnot">İçerik ve değerler araştırma için hazırlanmış simülasyon bilgileridir.</p>`;
+  p.onclose = () => p.remove();
+  p.onclick = e => { if (e.target===p) p.close(); };
+  document.body.append(p);
+  p.showModal();
+}
 function raf(){
   const html = SIRA.filter(([g]) => filtre==="tum" || filtre===g).map(([g,l]) => {
     const l2 = l.filter(u => !arama || ad(u).toLocaleLowerCase("tr").includes(arama));
     if (!l2.length) return "";
     return `<section class="grup"><h2>${esc(g)}</h2><div class="izgara">${l2.map(u => {
       const n = sepet[u[0]]||0, yok = fiyat(u) > kalan();
-      return `<article class="urun${n?' secili':''}"><h3>${esc(ad(u))}</h3><span class="mik">${esc(u[3])}</span><div class="fiyat">${TL(fiyat(u))}</div>
+      return `<article class="urun${n?' secili':''}" data-u="${u[0]}">${foto(u)}<h3><button class="ad">${esc(ad(u))}</button></h3><span class="mik">${esc(u[3])}</span><div class="fiyat">${TL(fiyat(u))}</div>
       ${n ? adetHTML(u[0],n) : `<button class="btn" data-k="${u[0]}" data-d="1"${yok?' disabled':''}>Sepete ekle</button>`}</article>`; }).join("")}</div></section>`;
   }).join("");
   $("#raf").innerHTML = html || `<p class="bos">Aramana uyan ürün yok. Farklı bir kelime dene.</p>`;

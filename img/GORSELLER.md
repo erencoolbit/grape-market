@@ -14,3 +14,6 @@ Her fotoğraf tek tek açılıp bakıldı: hiçbirinde marka, logo ya da okunur 
 | Maden suyu | Andrey Metelev | https://unsplash.com/photos/eDPN4i3pjMQ | Etiketsiz cam şişe ve bardak. Gazsız suya benziyor |
 
 Fotoğrafı değiştirmek için `index.html` içindeki `GRUP` satırına yeni Unsplash adresini yazın.
+
+## img/tip (site şu an bunları kullanıyor)
+Üretilmiş görsel tablolarından kesildi (15.12.2026). Tabloların hangi araçla üretildiği ve kullanım koşulu henüz yazılmadı.

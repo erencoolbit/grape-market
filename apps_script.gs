@@ -10,6 +10,8 @@ function doPost(e) {
     if (!kayitli) {
       const satirlar = [];
       v.donemler.forEach(d => d.urunler.forEach(u => satirlar.push([v.oturum,v.surum,d.tur,d.butce,d.harcama,d.kalan,d.sureSn,u.kod,u.grup,u.ambalaj,u.fiyat,u.adet,v.sira.indexOf(u.kod)+1])));
+      const eksik = s.getLastRow() + satirlar.length - s.getMaxRows();
+      if (eksik > 0) s.insertRowsAfter(s.getMaxRows(), eksik);
       s.getRange(s.getLastRow()+1,1,satirlar.length,satirlar[0].length).setValues(satirlar);
     }
     return ContentService.createTextOutput(JSON.stringify({ok:true})).setMimeType(ContentService.MimeType.JSON);
